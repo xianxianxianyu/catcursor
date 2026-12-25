@@ -1,12 +1,20 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const extDir = resolve(__dirname, '../packages/gnome-extension');
+const repoRoot = resolve(__dirname, '..');
+const extDir = resolve(repoRoot, 'packages/gnome-extension');
 
-// 1. Validate metadata.json
+// 1. Ensure removed web/browser-extension packages stay gone
+for (const forbidden of ['apps/web', 'packages/extension']) {
+  if (existsSync(resolve(repoRoot, forbidden))) {
+    throw new Error(`Forbidden non-desktop directory still exists: ${forbidden}`);
+  }
+}
+
+// 2. Validate metadata.json
 const metadataPath = resolve(extDir, 'metadata.json');
 const metadata = JSON.parse(readFileSync(metadataPath, 'utf8'));
 
@@ -20,13 +28,13 @@ if (!String(metadata.description).includes('https://www.behance.net/bitanpaul'))
   throw new Error('metadata.json must include Bitan Paul attribution link');
 }
 
-// 2. Syntax-check extension.js and prefs.js via Node ESM parser
+// 3. Syntax-check extension.js and prefs.js via Node ESM parser
 for (const file of ['extension.js', 'prefs.js']) {
   const fullPath = resolve(extDir, file);
   execFileSync(process.execPath, ['--check', fullPath], { stdio: 'inherit' });
 }
 
-// 3. Verify all 6 pets and Bitan Paul attribution are present in extension.js
+// 4. Verify all 6 pets, HiDPI surface scaling, clean disable, and Bitan Paul attribution
 const extSource = readFileSync(resolve(extDir, 'extension.js'), 'utf8');
 for (const petId of [
   'black-cat',
@@ -40,8 +48,17 @@ for (const petId of [
     throw new Error(`Missing pet definition ${petId} in GNOME extension.js`);
   }
 }
-if (!extSource.includes('https://www.behance.net/bitanpaul')) {
-  throw new Error('Missing Bitan Paul attribution link in GNOME extension.js');
+for (const requiredToken of [
+  'https://www.behance.net/bitanpaul',
+  'get_surface_size()',
+  'GLib.Source.remove',
+  'cr.$dispose()',
+  'reactive: false',
+  'can_focus: false',
+]) {
+  if (!extSource.includes(requiredToken)) {
+    throw new Error(`Missing required GNOME 50 safeguard "${requiredToken}" in extension.js`);
+  }
 }
 
 console.log(

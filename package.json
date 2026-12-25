@@ -3,18 +3,18 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "High-performance multi-platform procedural pet cursor companion & avatar (Web, Chrome/Edge MV3, Ubuntu GNOME Shell Wayland). Inspired by Bitan Paul.",
+  "description": "High-performance native desktop procedural pet cursor companion & avatar (Ubuntu GNOME Shell Wayland, plus planned Linux X11 / Windows / macOS). Inspired by Bitan Paul.",
   "license": "MIT",
   "packageManager": "pnpm@11.9.0",
   "engines": {
     "node": ">=22.0.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @catcursor/web dev",
     "test": "pnpm --filter @catcursor/pet-core test",
     "typecheck": "pnpm --filter @catcursor/pet-core build && pnpm -r typecheck",
-    "build": "pnpm --filter @catcursor/pet-core build && pnpm --filter @catcursor/web build && pnpm --filter @catcursor/extension build",
-    "verify:gnome": "node scripts/verify-gnome-extension.mjs"
+    "build": "pnpm --filter @catcursor/pet-core build && pnpm --filter @catcursor/gnome-extension build",
+    "verify:gnome": "node scripts/verify-gnome-extension.mjs",
+    "install:gnome": "bash scripts/install-gnome-extension.sh"
   },
   "devDependencies": {
     "typescript": "^5.8.3"

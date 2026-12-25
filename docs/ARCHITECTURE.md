@@ -1,4 +1,4 @@
-# catcursor Architecture (`v1`)
+# catcursor Desktop Architecture (`v1`)
 
 > Original concept & visual inspiration attributed to **Bitan Paul** ([https://www.behance.net/bitanpaul](https://www.behance.net/bitanpaul)).
 
@@ -6,24 +6,25 @@
 
 ## 1. Design Principles
 
-1. **Zero-Latency Hardware Cursor Hybrid UX**
+1. **Native Desktop First — Zero-Latency Hardware Cursor Hybrid UX**
+   - `catcursor` is built strictly as an OS-level desktop cursor experience, not a browser extension or web page widget.
    - Default `companion` mode preserves the OS hardware cursor plane so clicks and drags suffer **0 ms** extra latency and **0 px** hit-test ambiguity.
-   - Optional `avatar` mode hides the native pointer and renders a fixed 1 px high-contrast reticle at the exact hotspot while pairing with **Smart Yield** on precision targets (`text`, `crosshair`, rapid flicks).
+   - Optional `avatar` mode draws a fixed 1 px high-contrast reticle at the exact hotspot while pairing with **Smart Yield** on precision targets (`text`, `crosshair`, rapid flicks).
 2. **Tight Bounding-Box Surface (`144×144` logical px)**
-   - Never allocate or repaint a full-screen transparent surface (`3840×2160` software/compositor overdraw kills battery and frame pacing).
-   - Every platform mounts a tiny click-through `144×144` surface translated to `(petX - 72, petY - 72)` via compositor transforms (`translate3d` on Web/Extension, `St.DrawingArea.set_position` on GNOME Wayland, `DirectComposition` offset on Windows, `NSPanel.setFrameOrigin` on macOS).
+   - Never allocate or repaint a full-screen transparent surface (`3840×2160` software/compositor overdraw hurts battery and frame pacing).
+   - Every desktop backend mounts a tiny click-through `144×144` logical surface translated to `(petX - 72, petY - 72)` via native compositor positioning (`St.DrawingArea.set_position` on GNOME Wayland, ARGB32 override-redirect window on Linux X11, `DirectComposition` offset on Windows, `NSPanel.setFrameOrigin` on macOS).
 3. **Procedural 3D→2D Projected Sticker Skeleton**
-   - Zero heavyweight sprite sheets or WebGL context overhead.
+   - Zero heavyweight sprite sheets or GPU context overhead.
    - Local 3D pet rig (`+X` forward, `+Y` right, `+Z` up) applies squash/stretch, roll/pitch/yaw, and an elevated top-3/4 projection, then draws back-to-front in three unified passes:
      1. Subtle dark outer contrast rim (legibility on bright `#FFFFFF` documents)
      2. Unified die-cut sticker border (`#F6F6F3`) across all limbs, ears, torso, and tail (no internal seams)
      3. Full-color species anatomy, markings, eye-tracking gaze toward the hotspot, and micro-FX
 4. **Adaptive FPS Scheduling**
-   - Moving / Swatting / Waiting / Tumbling: `60–120 fps` (display-capped)
+   - Moving / Swatting / Waiting / Tumbling: `60 fps` (or display-synced)
    - Settled active (`< 20 s` idle): `30 fps`
    - Sitting / grooming (`>= 20 s` idle): `24 fps`
    - Sleeping (`>= 60 s` idle): `10 fps`
-   - Hidden (`Alt+Shift+P` or `document.hidden`): `0 fps` (zero redraws / timer suspended)
+   - Paused / Hidden: `0 fps` (zero redraws, timer completely removed)
 
 ---
 
@@ -35,46 +36,44 @@ flowchart LR
     Schema[".petpack v1 & UserSettings Schema"]
     Phys["PetController (Spring-Damper + Smart Yield + Adaptive FPS)"]
     Proj["3D->2D Oblique Projection"]
-    R2D["renderPet2D (Canvas2DLike Sticker Renderer)"]
+    R2D["renderPet2D (Vector Sticker Renderer Reference)"]
     Schema --> Phys --> Proj --> R2D
   end
 
-  subgraph Targets["Platform Adapters (Tight 144x144 Click-Through Overlay)"]
-    Web["apps/web (Vite Playground)"]
-    Ext["packages/extension (Chrome/Edge MV3 + Shadow DOM)"]
-    Gnome["packages/gnome-extension (GNOME Shell 45-50 Wayland + Cairo)"]
+  subgraph Desktop["Native Desktop Adapters (Tight 144x144 Click-Through Overlay)"]
+    Gnome["packages/gnome-extension (Linux GNOME Shell 45-50 Wayland + Cairo)"]
+    X11["Linux X11 Planned (XComposite ARGB32 + XFixes)"]
     Win["Windows Planned (DirectComposition + GetCursorInfo)"]
     Mac["macOS Planned (NSPanel + CGEventTap)"]
   end
 
-  Core --> Web
-  Core --> Ext
-  Schema -. "JSON Sync (~/.config/catcursor/settings.json)" .-> Gnome
-  Schema -. "JSON Sync" .-> Win
-  Schema -. "JSON Sync" .-> Mac
+  Schema -. "JSON Config (~/.config/catcursor/settings.json)" .-> Gnome
+  Schema -. "JSON Config (~/.config/catcursor/settings.json)" .-> X11
+  Schema -. "JSON Config (%APPDATA%/catcursor/settings.json)" .-> Win
+  Schema -. "JSON Config (~/Library/Application Support/catcursor/settings.json)" .-> Mac
 ```
 
 ---
 
-## 3. OS & DOM Cursor Semantic Mapping
+## 3. Native OS Cursor Semantic Mapping
 
-| Semantic State | Web / CSS Cursor | Linux (Wayland / X11) | Windows (`GetCursorInfo`) | macOS (`NSCursor`) | Pet Behavior |
-| --- | --- | --- | --- | --- | --- |
-| `default` | `auto`, `default` | `default`, `left_ptr` | `IDC_ARROW` | `arrowCursor` | Trotting / alert stand, heading follows velocity |
-| `pointer` | `pointer`, `alias` | `pointer`, `hand2` | `IDC_HAND` | `pointingHandCursor` | Crouched ready + raised paw; click triggers `<=120ms` swat |
-| `text` | `text`, `vertical-text` | `text`, `xterm` | `IDC_IBEAM` | `IBeamCursor` | Shrinks ~25%, offsets cleanly bottom-right, subtle ear twitch |
-| `wait` | `wait`, `progress` | `wait`, `watch` | `IDC_WAIT`, `IDC_APPSTARTING` | Spinning busy | Chasing own tail + tiny sticker spinner arc |
-| `grab` | `grab`, `move` | `grab`, `fleur` | `IDC_SIZEALL` | `openHandCursor` | Outstretched poised paws |
-| `grabbing` | `grabbing` | `grabbing` | Drag active | `closedHandCursor` | Clinging to cursor with acceleration squash-and-stretch |
-| `resize` | `ew-resize`, `ns-resize`, `nesw-resize`, `nwse-resize` | `ew-resize`, `ns-resize`, ... | `IDC_SIZEWE`, `IDC_SIZENS`, `IDC_SIZENESW`, `IDC_SIZENWSE` | `resizeLeftRight`, `resizeUpDown` | Body elongates along exact resize axis + subtle chevrons |
-| `not-allowed` | `not-allowed`, `no-drop` | `not-allowed` | `IDC_NO` | `operationNotAllowedCursor` | Puffed silhouette, paws over eyes, rapid head shake |
-| `crosshair` | `crosshair`, `cell` | `crosshair` | `IDC_CROSS` | `crosshairCursor` | Fades to ~25% opacity & backs off 32 px |
+| Semantic State | Linux Wayland / X11 | Windows (`GetCursorInfo`) | macOS (`NSCursor`) | Pet Behavior |
+| --- | --- | --- | --- | --- |
+| `default` | `default`, `left_ptr` | `IDC_ARROW` | `arrowCursor` | Trotting / alert stand, heading follows velocity |
+| `pointer` | `pointer`, `hand2` | `IDC_HAND` | `pointingHandCursor` | Crouched ready + raised paw; click triggers `<=120ms` swat |
+| `text` | `text`, `xterm` | `IDC_IBEAM` | `IBeamCursor` | Shrinks ~25%, offsets cleanly bottom-right, subtle ear twitch |
+| `wait` | `wait`, `watch` | `IDC_WAIT`, `IDC_APPSTARTING` | Spinning busy | Chasing own tail + tiny sticker spinner arc |
+| `grab` | `grab`, `fleur` | `IDC_SIZEALL` | `openHandCursor` | Outstretched poised paws |
+| `grabbing` | `grabbing` | Drag active | `closedHandCursor` | Clinging to cursor with acceleration squash-and-stretch |
+| `resize` | `ew-resize`, `ns-resize`, `nesw-resize`, `nwse-resize` | `IDC_SIZEWE`, `IDC_SIZENS`, `IDC_SIZENESW`, `IDC_SIZENWSE` | `resizeLeftRight`, `resizeUpDown` | Body elongates along exact resize axis + subtle chevrons |
+| `not-allowed` | `not-allowed` | `IDC_NO` | `operationNotAllowedCursor` | Puffed silhouette, paws over eyes, rapid head shake |
+| `crosshair` | `crosshair` | `IDC_CROSS` | `crosshairCursor` | Fades to ~25% opacity & backs off 32 px |
 
 ---
 
-## 4. `.petpack` & Cross-Device Sync Schema
+## 4. `.petpack` & Local Config Schema
 
-All targets share the versioned `UserSettings` JSON schema (`schemaVersion: 1`):
+All desktop backends share the versioned `UserSettings` JSON schema (`schemaVersion: 1`):
 
 ```json
 {
@@ -96,19 +95,24 @@ All targets share the versioned `UserSettings` JSON schema (`schemaVersion: 1`):
 }
 ```
 
-### Storage Backends
-- **Web Playground**: `localStorage` + clipboard/textarea JSON Export & Import
-- **Chrome / Edge MV3 Extension**: `chrome.storage.sync` (automatic cross-device sync)
-- **Ubuntu GNOME Shell Wayland**: `~/.config/catcursor/settings.json` (XDG config dir)
-- **Future Windows / macOS Native Shells**: `%APPDATA%\catcursor\settings.json` / `~/Library/Application Support/catcursor/settings.json`
+### Native Storage Paths
+- **Linux (GNOME Wayland / X11)**: `~/.config/catcursor/settings.json` (`$XDG_CONFIG_HOME/catcursor/settings.json`)
+- **Windows (Planned)**: `%APPDATA%\catcursor\settings.json`
+- **macOS (Planned)**: `~/Library/Application Support/catcursor/settings.json`
 
 ---
 
-## 5. Native Platform Shell Notes
+## 5. Desktop Platform Implementation Notes
 
-### Linux Wayland (Implemented — GNOME Shell 45–50)
-- Runs directly inside GNOME Shell's compositor process as an ESM extension (`catcursor@xianxianxianyu.github.io`) so it can position an arbitrary click-through `St.DrawingArea` (`reactive: false`) at exact global pointer coordinates (`global.get_pointer()`) without violating Wayland client-window isolation.
-- Uses native `Cairo` vector paths with the exact same 3D→2D projected skeleton math and 6 species definitions.
+### Linux GNOME Shell Wayland (Implemented — GNOME Shell 45–50)
+- Runs directly inside GNOME Shell's compositor process as an ESM extension (`catcursor@xianxianxianyu.github.io`) so it can position an arbitrary click-through `St.DrawingArea` (`reactive: false`, `can_focus: false`) on `Main.layoutManager.uiGroup` at exact global pointer coordinates (`global.get_pointer()`) without violating Wayland client-window isolation.
+- Automatically scales Cairo vector coordinates using `area.get_surface_size()` so rendering remains razor-sharp on 100%, 125%, 150%, and 200% Wayland HiDPI displays.
+- Uses native `Cairo` vector paths with the exact same 3D→2D projected skeleton math and 6 species definitions (`black-cat`, `orange-tabby`, `shiba-corgi`, `lop-bunny`, `red-fox`, `capybara`).
+- Cleans up every `GLib.Source` timeout, signal handler, `St.DrawingArea` actor, and `PanelMenu.Button` indicator on `disable()`.
+
+### Linux X11 Native Overlay (Planned)
+- Create a `144×144` 32-bit ARGB override-redirect window with `XShapeCombineRectangles(..., ShapeInput, ...)` empty input region for zero-latency click-through.
+- Poll pointer coordinates and XFixes cursor image serials (`XFixesGetCursorImage`) to drive the shared `@catcursor/pet-core` physics and render via Cairo/Skia.
 
 ### Windows Native Shell (Planned)
 - Create a `144×144` borderless topmost window with `WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE`.

@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Native Ubuntu GNOME Shell 45-50 Wayland procedural pet cursor extension using St.DrawingArea + Cairo.",
   "scripts": {
-    "typecheck": "node ../../scripts/verify-gnome-extension.mjs"
+    "typecheck": "node ../../scripts/verify-gnome-extension.mjs",
+    "build": "node ../../scripts/verify-gnome-extension.mjs"
   }
 }

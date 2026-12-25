@@ -399,7 +399,7 @@ function saveSharedSettings(settings) {
     const dirPath = GLib.build_filenamev([GLib.get_user_config_dir(), 'catcursor']);
     GLib.mkdir_with_parents(dirPath, 0o755);
     const file = Gio.File.new_for_path(getConfigPath());
-    const payload = JSON.stringify(settings, null, 2);
+    const payload = new TextEncoder().encode(JSON.stringify(settings, null, 2));
     file.replace_contents(payload, null, false, Gio.FileCreateFlags.NONE, null);
   } catch {
     // Ignore write failures in read-only sandboxes
@@ -452,6 +452,7 @@ export default class CatCursorExtension extends Extension {
       this._drawPet(area);
     });
     Main.layoutManager.uiGroup.add_child(this._overlay);
+    Main.layoutManager.uiGroup.set_child_above_sibling(this._overlay, null);
     this._overlay.set_position(
       Math.round(this._petX - CANVAS_SIZE / 2),
       Math.round(this._petY - CANVAS_SIZE / 2),
@@ -469,7 +470,10 @@ export default class CatCursorExtension extends Extension {
         this._overlay.disconnect(this._repaintSignalId);
         this._repaintSignalId = 0;
       }
-      Main.layoutManager.uiGroup.remove_child(this._overlay);
+      const parent = this._overlay.get_parent();
+      if (parent) {
+        parent.remove_child(this._overlay);
+      }
       this._overlay.destroy();
       this._overlay = null;
     }
@@ -477,6 +481,14 @@ export default class CatCursorExtension extends Extension {
       this._indicator.destroy();
       this._indicator = null;
     }
+    this._toggleItem = null;
+    this._petMenuItems?.clear();
+    this._petMenuItems = null;
+    this._modeMenuItems?.clear();
+    this._modeMenuItems = null;
+    this._sizeMenuItems?.clear();
+    this._sizeMenuItems = null;
+    this._shakeSamples = [];
   }
 
   _clearLoop() {
@@ -507,7 +519,7 @@ export default class CatCursorExtension extends Extension {
     this._indicator.add_child(label);
 
     this._toggleItem = new PopupMenu.PopupSwitchMenuItem(
-      'Show Pet Cursor',
+      'Active (Pause / Resume)',
       !this._settings.hidden,
     );
     this._toggleItem.connect('toggled', (_item, state) => {
@@ -519,7 +531,10 @@ export default class CatCursorExtension extends Extension {
       if (this._settings.hidden) {
         this._clearLoop();
       } else {
+        this._lastStepMs = GLib.get_monotonic_time() / 1000;
+        this._lastMoveMs = this._lastStepMs;
         this._scheduleLoop(16);
+        this._overlay?.queue_repaint();
       }
     });
     this._indicator.menu.addMenuItem(this._toggleItem);
@@ -540,6 +555,7 @@ export default class CatCursorExtension extends Extension {
         this._settings.activePetId = id;
         saveSharedSettings(this._settings);
         this._refreshMenuOrnaments();
+        this._overlay?.queue_repaint();
       });
       petSub.menu.addMenuItem(item);
       this._petMenuItems.set(id, item);
@@ -563,6 +579,7 @@ export default class CatCursorExtension extends Extension {
         this._settings.mode = modeId;
         saveSharedSettings(this._settings);
         this._refreshMenuOrnaments();
+        this._overlay?.queue_repaint();
       });
       modeSub.menu.addMenuItem(item);
       this._modeMenuItems.set(modeId, item);
@@ -583,6 +600,7 @@ export default class CatCursorExtension extends Extension {
         this._settings.size = sz;
         saveSharedSettings(this._settings);
         this._refreshMenuOrnaments();
+        this._overlay?.queue_repaint();
       });
       sizeSub.menu.addMenuItem(item);
       this._sizeMenuItems.set(sz, item);
@@ -599,7 +617,9 @@ export default class CatCursorExtension extends Extension {
       if (this._settings.hidden) {
         this._clearLoop();
       } else {
+        this._lastStepMs = GLib.get_monotonic_time() / 1000;
         this._scheduleLoop(16);
+        this._overlay?.queue_repaint();
       }
     });
     this._indicator.menu.addMenuItem(reloadItem);
@@ -772,11 +792,17 @@ export default class CatCursorExtension extends Extension {
       this._wakeBounce = 0;
     }
 
-    // Reposition tight 144x144 actor & repaint
-    this._overlay.set_position(
-      Math.round(this._petX - CANVAS_SIZE / 2),
-      Math.round(this._petY - CANVAS_SIZE / 2),
-    );
+    // Keep tight 144x144 actor topmost & reposition cleanly
+    const parent = this._overlay.get_parent();
+    if (parent && parent.get_last_child() !== this._overlay) {
+      parent.set_child_above_sibling(this._overlay, null);
+    }
+    if (Number.isFinite(this._petX) && Number.isFinite(this._petY)) {
+      this._overlay.set_position(
+        Math.round(this._petX - CANVAS_SIZE / 2),
+        Math.round(this._petY - CANVAS_SIZE / 2),
+      );
+    }
     this._overlay.queue_repaint();
 
     // Adaptive FPS interval (60fps moving -> 24fps sitting -> 10fps sleeping)
@@ -796,14 +822,19 @@ export default class CatCursorExtension extends Extension {
 
   _drawPet(area) {
     const cr = area.get_context();
-    cr.setOperator(Cairo.Operator.CLEAR);
-    cr.paint();
-    cr.setOperator(Cairo.Operator.OVER);
+    try {
+      cr.setOperator(Cairo.Operator.CLEAR);
+      cr.paint();
+      cr.setOperator(Cairo.Operator.OVER);
 
-    if (this._settings.hidden || this._opacity <= 0.01) {
-      cr.$dispose();
-      return;
-    }
+      if (this._settings.hidden || this._opacity <= 0.01) {
+        return;
+      }
+
+      const [surfaceW, surfaceH] = area.get_surface_size();
+      if (surfaceW > 0 && surfaceH > 0) {
+        cr.scale(surfaceW / CANVAS_SIZE, surfaceH / CANVAS_SIZE);
+      }
 
     const nowMs = GLib.get_monotonic_time() / 1000;
     const pet = PETS[this._settings.activePetId] || PETS['black-cat'];
@@ -1292,16 +1323,17 @@ export default class CatCursorExtension extends Extension {
       }
     }
 
-    // Avatar precision anchor
-    if (this._settings.mode === 'avatar') {
-      cr.setSourceRGBA(0.07, 0.08, 0.1, 1.0);
-      drawCircle(cr, localHotspotX, localHotspotY, 3.0);
-      cr.setSourceRGBA(0.96, 0.96, 0.95, 1.0);
-      drawCircle(cr, localHotspotX, localHotspotY, 2.0);
-      cr.setSourceRGBA(0.07, 0.08, 0.1, 1.0);
-      drawCircle(cr, localHotspotX, localHotspotY, 0.9);
+      // Avatar precision anchor
+      if (this._settings.mode === 'avatar') {
+        cr.setSourceRGBA(0.07, 0.08, 0.1, 1.0);
+        drawCircle(cr, localHotspotX, localHotspotY, 3.0);
+        cr.setSourceRGBA(0.96, 0.96, 0.95, 1.0);
+        drawCircle(cr, localHotspotX, localHotspotY, 2.0);
+        cr.setSourceRGBA(0.07, 0.08, 0.1, 1.0);
+        drawCircle(cr, localHotspotX, localHotspotY, 0.9);
+      }
+    } finally {
+      cr.$dispose();
     }
-
-    cr.$dispose();
   }
 }

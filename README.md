@@ -1,7 +1,7 @@
 # catcursor 🐾
 
-> **高性能、多平台、程序化 3D→2D 贴纸风萌宠光标伴侣与化身**  
-> High-performance, multi-platform procedural pet cursor companion & avatar across Web, Chrome/Edge MV3, and Ubuntu GNOME Shell Wayland.
+> **高性能、原生桌面端程序化 3D→2D 贴纸风萌宠光标伴侣与化身**  
+> High-performance native desktop procedural pet cursor companion & avatar (Ubuntu GNOME Shell 45–50 Wayland, with cross-platform desktop architecture for Linux X11, Windows, and macOS).
 
 ---
 
@@ -14,12 +14,12 @@
 
 ## 核心特性 / Highlights
 
-### 1. 真实 OS / App 光标双模式（零遮挡、零延迟热区）
-- **贴身随行模式（`companion`，默认）**：保留零延迟的原生系统硬件光标热区；萌宠以弹簧阻尼物理紧随热点后侧 12–18px，双眼实时盯住指针热点，点击时 ≤120ms 轻拍热点并伴随利落光环。
-- **沉浸化身模式（`avatar`，可选）**：隐藏原生光标，在萌宠鼻尖/耳尖热点绘制 1px 高对比精准锚点，配合 **Smart Yield（智能让位）** 在文本输入（`I-Beam`）、精密十字（`crosshair`）或极速甩鼠时自动缩小/淡出让位。
+### 1. 原生桌面真实光标双模式（零遮挡、零延迟热区）
+- **贴身随行模式（`companion`，默认）**：保留零延迟的操作系统硬件光标平面；萌宠以弹簧阻尼物理紧随指针热点后侧 12–18px，双眼实时盯住指针热点，左键点击时 ≤120ms 轻拍热点并伴随利落光环。
+- **沉浸化身模式（`avatar`，可选）**：以萌宠鼻尖/耳尖贴近系统热点并绘制高对比 1px 精准锚点，配合 **Smart Yield（智能让位）** 在高速甩鼠、文本输入（`I-Beam`）或精密十字（`crosshair`）场景下自动淡出/让位，避免误点与遮挡。
 
 ### 2. 6 只 `.petpack` 数据驱动 3D→2D 贴纸萌宠
-采用极轻量、零重型贴图的 **3D 骨骼投影 2D 矢量渲染**，统一使用自适应浅色贴纸外描边（`#F6F6F3` + 外缘微对比边），在纯白文档与深色 IDE 下都同样清晰锐利：
+采用极轻量、零重型贴图的 **3D 骨骼投影 2D 矢量渲染**（GNOME Shell 原生 `Cairo` 路径绘制），统一使用自适应浅色贴纸外描边（`#F6F6F3` + 外缘微对比边），在纯白文档、深色 IDE 与壁纸上都同样清晰锐利：
 
 | ID | 名称 | 风格与物理特征 |
 | --- | --- | --- |
@@ -30,7 +30,7 @@
 | `red-fox` | **小狐狸 · Red Fox** | 赤橙毛色、白胸白尾尖、黑尖高耳与蓬松扫尾 |
 | `capybara` | **水豚卡皮巴拉 · Capybara** | 暖棕圆滚身体、半眯淡定眼、头顶微晃小橘子、低刚度佛系慢跟 |
 
-### 3. 9 种真实光标语义 + 静置/打盹/翻滚生命周期
+### 3. 9 种光标语义建模 + 静置/打盹/翻滚生命周期
 - `default`：沿速度向量小跑 / 警觉站立，弹簧尾随动
 - `pointer`：压低蓄力 / 抬爪预备；左键点击 ≤120ms 轻拍 + 细环反馈
 - `text`（`I-Beam`）：自动缩小约 25% 并退避至右下方，绝不遮挡打字，偶有轻微抖耳
@@ -39,82 +39,66 @@
 - `resize`：沿水平 / 垂直 / 对角缩放轴实时拉长身体
 - `not-allowed`：毛发炸起、前爪捂眼、快速摇头
 - `crosshair`：自动淡化至 ~25% 透明度并后退 32px，零干扰精密操作
-- **Idle / Sleep / Shake**：静置 20s 坐下理毛 → 60s 蜷缩入睡（飘浮 `Zzz`），移动鼠标即秒醒；快速摇晃鼠标触发开心翻滚与呼噜星光。
+- **Idle / Sleep / Shake**：静置 20s 坐下理毛 → 60s 蜷缩入睡（飘浮 `Zzz`），移动鼠标即秒醒；快速摇晃鼠标触发开心翻滚。
 
-### 4. 极致性能与跨端配置同步
-- **紧致包围盒渲染（`144×144` 逻辑像素）**：避免全屏重绘，通过 GPU `translate3d` / Wayland actor 定位移动。
-- **自适应帧率（Adaptive FPS）**：活跃移动 60–120fps → 静坐 24fps → 入睡 10fps → 隐藏 0 重绘。
-- **快捷键一键秒隐**：`Alt+Shift+P` 随时隐藏/恢复。
-- **统一配置协议**：Web、浏览器扩展与 GNOME 扩展共用 `UserSettings` v1 JSON 结构。
+### 4. 极致桌面性能与本地 JSON 配置
+- **紧致包围盒渲染（`144×144` 逻辑像素）**：使用 `St.DrawingArea`（`reactive: false`, `can_focus: false`）避免全屏透明覆盖重绘，支持 Wayland HiDPI 缩放自适应，无任何点击拦截。
+- **自适应帧率（Adaptive FPS）**：活跃移动 60fps → 停驻 30fps → 静坐 24fps → 入睡 10fps → 暂停/隐藏 0 重绘。
+- **顶栏原生托盘控制**：点击 GNOME 顶栏 `🐾` 图标可随时切换 6 只萌宠、切换 `companion` / `avatar` 模式、调整 `S / M / L` 尺寸、一键暂停/恢复、重载 `~/.config/catcursor/settings.json`。
 
 ---
 
-## 仓库结构 / Monorepo Layout
+## 仓库结构 / Repository Layout
 
 ```text
 catcursor/
 ├── packages/
-│   ├── pet-core/          # 零依赖 TypeScript 引擎：.petpack schema、物理状态机、3D→2D 贴纸渲染器、单元测试
-│   ├── extension/         # Chrome / Edge Manifest V3 浏览器扩展（Shadow DOM 144×144 覆盖层 + Sync Popup）
-│   └── gnome-extension/   # 原生 Ubuntu GNOME Shell 45–50 Wayland 扩展（St.DrawingArea + Cairo）
-├── apps/
-│   └── web/               # Vite + TypeScript 交互体验实验室（亮/暗主题、全 9 种语义测试区、托盘浮窗、FPS HUD）
+│   ├── pet-core/          # 零依赖 TypeScript 核心引擎：.petpack schema、物理状态机、9 种光标语义、Smart Yield、Adaptive FPS、单元测试
+│   └── gnome-extension/   # 原生 Ubuntu GNOME Shell 45–50 Wayland 桌面扩展（St.DrawingArea + Cairo + 顶栏菜单）
 ├── scripts/
-│   ├── install-gnome-extension.sh
-│   └── verify-gnome-extension.mjs
+│   ├── install-gnome-extension.sh   # 打包并安装 GNOME 桌面扩展（支持 pack+install / --copy / --symlink）
+│   └── verify-gnome-extension.mjs   # 校验 metadata.json、GJS ESM 语法与 6 宠完整性
 └── docs/
-    └── ARCHITECTURE.md    # 多平台架构、硬件光标混合体验与原生平台适配设计
+    └── ARCHITECTURE.md    # 原生桌面多平台架构（Linux GNOME Wayland、Linux X11、Windows、macOS）
 ```
 
 ---
 
 ## 快速开始 / Quickstart
 
-### 环境要求 / Prerequisites
-- Node.js `>= 22`（当前验证版本 `v24.18.0`）
-- `pnpm`（当前验证版本 `11.9.0`）
+### 1. 安装并启用 Ubuntu GNOME Shell 45–50 (Wayland) 桌面萌宠光标
+
+```bash
+./scripts/install-gnome-extension.sh
+gnome-extensions enable catcursor@xianxianxianyu.github.io
+gnome-extensions info catcursor@xianxianxianyu.github.io
+```
+
+- 脚本默认通过 `gnome-extensions pack --force` + `gnome-extensions install --force` 将扩展打包安装到 `~/.local/share/gnome-shell/extensions/catcursor@xianxianxianyu.github.io`（也支持 `./scripts/install-gnome-extension.sh --symlink` 开发模式与 `--copy` 模式）。
+- 若 GNOME Shell Wayland 会话在首次安装时未立即扫描到新扩展 UUID，注销并重新登录一次 GNOME 会话即可生效；切勿手动强杀运行中的 `gnome-shell` 进程。
+- 配置文件位于 `~/.config/catcursor/settings.json`，也可直接点击顶栏 `🐾` 托盘菜单实时切换。
+
+### 2. 开发与测试验证（`@catcursor/pet-core` + GNOME 扩展校验）
+
+环境要求：Node.js `>= 22`、`pnpm`
 
 ```bash
 pnpm install
 pnpm test        # 运行 @catcursor/pet-core 全部单元测试
-pnpm typecheck   # 全仓 TypeScript + GNOME 扩展校验
-pnpm build       # 构建 pet-core、Web Playground 与 Chrome/Edge MV3 扩展
+pnpm typecheck   # 运行 TypeScript 类型检查与 GNOME 扩展校验
+pnpm build       # 构建 @catcursor/pet-core 并校验 @catcursor/gnome-extension
 ```
-
-### 1. 启动 Web Playground 交互体验
-```bash
-pnpm dev
-# 打开终端提示的 http://localhost:5173 即可体验双模式、6 只萌宠与 9 种光标语义
-```
-
-### 2. 安装 Chrome / Edge (MV3) 浏览器扩展
-```bash
-pnpm --filter @catcursor/extension build
-```
-1. 在 Chrome 打开 `chrome://extensions`（或在 Edge 打开 `edge://extensions`）。
-2. 打开右上角 **开发者模式（Developer mode）**。
-3. 点击 **加载已解压的扩展程序（Load unpacked）**，选择 `packages/extension/dist`。
-4. 点击浏览器工具栏的 `catcursor` 图标即可切换萌宠、模式与 Smart Yield，并在设备间通过 `chrome.storage.sync` 自动同步。
-
-### 3. 安装 Ubuntu GNOME Shell 45–50 (Wayland) 原生桌面扩展
-```bash
-./scripts/install-gnome-extension.sh
-gnome-extensions enable catcursor@xianxianxianyu.github.io
-```
-- 首次安装后若 Wayland 会话尚未扫描到新扩展 UUID，注销并重新登录一次 GNOME 会话即可在顶栏看到 `🐾` 托盘菜单。
-- 可通过 `~/.config/catcursor/settings.json` 与 Web 导出的 JSON 配置无缝同步。
 
 ---
 
-## 跨平台演进路线图 / Multi-Platform Roadmap
+## 桌面跨平台路线图 / Desktop Multi-Platform Roadmap
 
-- [x] **Core Engine (`@catcursor/pet-core`)**：零依赖 3D→2D 程序化骨骼、`.petpack` v1、Smart Yield、Adaptive FPS
-- [x] **Web Playground (`apps/web`)**：全 9 种语义实时交互区 + 托盘控制台 + JSON 导入导出
-- [x] **Chrome / Edge MV3 (`packages/extension`)**：任意网页 `144×144` 穿透叠层 + `chrome.storage.sync`
-- [x] **Linux GNOME Shell 45–50 Wayland (`packages/gnome-extension`)**：原生 `St.DrawingArea` + `Cairo` 渲染 + 顶栏菜单
+- [x] **Core Engine (`@catcursor/pet-core`)**：零依赖 3D→2D 程序化骨骼、`.petpack` v1、9 种光标语义、Smart Yield、Adaptive FPS
+- [x] **Linux GNOME Shell 45–50 Wayland (`packages/gnome-extension`)**：原生 `St.DrawingArea` + `Cairo` 紧致穿透渲染 + HiDPI 适配 + 顶栏菜单
+- [ ] **Linux X11 Native Overlay (Planned)**：XComposite / ARGB32 `144×144` 无焦点穿透顶层窗 + `XFixes` 光标语义同步
 - [ ] **Windows Native Shell (Planned)**：`DirectComposition` + `WS_EX_TRANSPARENT | WS_EX_LAYERED` 紧致穿透窗口 + `GetCursorInfo` 语义映射
 - [ ] **macOS Native Shell (Planned)**：无焦点透明 `NSPanel`（`ignoresMouseEvents = true`）+ `CGEventTap` + `NSCursor` 语义映射
-- [ ] **Community `.petpack` Gallery**：支持用户导入自定义 `.petpack` JSON 角色包
+- [ ] **Community `.petpack` Gallery**：支持用户导入本地自定义 `.petpack` JSON 角色包
 
 ---
 
