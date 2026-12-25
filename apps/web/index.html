@@ -16,9 +16,9 @@
       <div class="brand">
         <div class="brand-badge" aria-hidden="true">🐾</div>
         <div>
-          <h1>catcursor <span class="version-pill">v1.1 Craft</span></h1>
+          <h1>catcursor <span class="version-pill">v1.2 Anime Craft</span></h1>
           <p class="subtitle">
-            立体 3D→2D 统一贴纸轮廓 · 距离驱动零滑步 IK · 0px 延迟像素锁定确定性点击
+            软萌圆润动漫贴纸风 · 顺滑自然关节衔接 · 真实鼠标零准星直点
           </p>
         </div>
       </div>
@@ -43,10 +43,11 @@
     <main class="workspace">
       <section class="hero-banner">
         <div>
-          <h2>真实 OS / App 光标体验实验室</h2>
+          <h2>真实鼠标 + 动漫萌宠光标体验实验室</h2>
           <p>
-            热区锚点 <code>(hx, hy)</code> 与萌宠身体完全解耦：<strong>0px 弹簧滞后、0px 呼吸漂移</strong>。
-            在 <code>companion</code> 模式下原生指针 1:1 精准命中；在 <code>avatar</code> 模式下独立高对比 1px 准星层同步锁死热点像素，<code>pointerdown</code> 第 0 帧即刻触达反馈。
+            两种模式均默认直接使用<strong>系统真实鼠标指针</strong>（<strong>完全无准星！</strong>）。
+            <code>Companion 贴身随行</code> 保持轻快随行距离，活泼跟跑并回头看指针；
+            <code>Avatar 沉浸化身</code> 紧贴指针旁 0 延迟跟随，点击瞬间朝落点拍爪并绽放柔和动漫星光波纹，绝不遮挡点击尖端。
           </p>
         </div>
         <div class="live-status-strip" aria-live="polite">
@@ -77,8 +78,8 @@
       <section class="precision-lab" aria-label="Deterministic Click Precision Lab">
         <div class="precision-lab-head">
           <div>
-            <span class="semantic-tag">deterministic click lab</span>
-            <h3>确定性点击精度测试台 (0px 漂移 · 第 0 帧触达验证)</h3>
+            <span class="semantic-tag">real-mouse click lab</span>
+            <h3>真实鼠标直点精度测试台 (无准星 · 零遮挡 · 第 0 帧拍爪验证)</h3>
           </div>
           <div class="precision-metrics" aria-live="polite">
             <span class="metric-chip">Anchor Δ <strong id="lab-delta">0.0px, 0.0px</strong></span>
@@ -317,7 +318,7 @@ catcursor 在 text (I-Beam) 状态下会自动缩小并避让到右下方，保�
           <a href="https://www.behance.net/bitanpaul" target="_blank" rel="noopener noreferrer">Bitan Paul — behance.net/bitanpaul</a>）.
         </p>
         <p class="footer-meta">
-          catcursor · Offscreen Unified Sticker Compositing · Distance-Driven 2-Bone IK · Zero-Lag Pixel-Locked Hotspot · MIT License
+          catcursor · Anime Cel-Shaded Die-Cut Vinyl Sticker · Smooth Organic 3D→2D Rig · Zero-Reticle Real-Mouse Avatar · MIT License
         </p>
       </footer>
     </main>
@@ -347,6 +348,10 @@ catcursor 在 text (I-Beam) 状态下会自动缩小并避让到右下方，保�
             Avatar 沉浸化身
           </button>
         </div>
+        <label class="toggle-item mode-sub-toggle">
+          <input id="hide-system-cursor" type="checkbox" />
+          <span>隐藏系统指针（仅录屏使用 · 仍无准星）</span>
+        </label>
       </div>
 
       <div class="tray-row">
@@ -414,31 +419,11 @@ catcursor 在 text (I-Beam) 状态下会自动缩小并避让到右下方，保�
     <div id="perf-hud" class="perf-hud" aria-live="off">
       <span>FPS <strong id="hud-fps">0</strong>/<span id="hud-target">120</span></span>
       <span>Render <strong id="hud-ms">0.0</strong>ms</span>
-      <span>Anchor <strong>0px lag</strong></span>
+      <span>Cursor <strong>Real OS (No Reticle)</strong></span>
     </div>
 
     <!-- Tight 144x144 Click-Through Procedural Pet Overlay -->
     <canvas id="pet-overlay" class="pet-overlay" aria-hidden="true"></canvas>
-
-    <!-- Zero-Lag Pixel-Locked Synchronous Hotspot Layer (0px spring lag, 0px breathing drift) -->
-    <div id="hotspot-reticle" class="hotspot-reticle" aria-hidden="true">
-      <svg class="reticle-svg" viewBox="-14 -14 28 28" width="28" height="28">
-        <circle class="reticle-pulse" cx="0" cy="0" r="5" />
-        <g class="reticle-avatar-parts">
-          <line class="reticle-tick-outer" x1="-10" y1="0" x2="-6.5" y2="0" />
-          <line class="reticle-tick-outer" x1="6.5" y1="0" x2="10" y2="0" />
-          <line class="reticle-tick-outer" x1="0" y1="-10" x2="0" y2="-6.5" />
-          <line class="reticle-tick-outer" x1="0" y1="6.5" x2="0" y2="10" />
-          <circle class="reticle-ring-outer" cx="0" cy="0" r="4.5" />
-          <line class="reticle-tick-inner" x1="-10" y1="0" x2="-6.5" y2="0" />
-          <line class="reticle-tick-inner" x1="6.5" y1="0" x2="10" y2="0" />
-          <line class="reticle-tick-inner" x1="0" y1="-10" x2="0" y2="-6.5" />
-          <line class="reticle-tick-inner" x1="0" y1="6.5" x2="0" y2="10" />
-          <circle class="reticle-ring-inner" cx="0" cy="0" r="4.5" />
-          <circle class="reticle-core" cx="0" cy="0" r="1.2" />
-        </g>
-      </svg>
-    </div>
 
     <!-- Deterministic Frame Capture Stage (activated only via ?capture=...) -->
     <div id="capture-stage" class="capture-stage" hidden></div>

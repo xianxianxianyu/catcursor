@@ -106,10 +106,10 @@ function renderPetThumbnails(
           localHotspotY: CANVAS_LOGICAL_SIZE * 0.56,
           heading: 0.3,
           headYaw: 0.36,
-          scale: 1.56,
+          scale: 1.42,
         },
         pack,
-        { surfaceTheme: theme, showHotspotAnchor: false },
+        { surfaceTheme: theme },
       );
     }
 
@@ -165,9 +165,34 @@ function createCaptureCard(
   return card;
 }
 
+function drawNativeOsPointerArrow(
+  ctx: CanvasRenderingContext2D,
+  tipX: number,
+  tipY: number,
+): void {
+  ctx.save();
+  ctx.translate(tipX, tipY);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, 15.5);
+  ctx.lineTo(4.2, 11.8);
+  ctx.lineTo(7.1, 17.4);
+  ctx.lineTo(9.5, 16.2);
+  ctx.lineTo(6.6, 10.6);
+  ctx.lineTo(11.6, 10.6);
+  ctx.closePath();
+  ctx.lineWidth = 2.2;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.stroke();
+  ctx.fillStyle = '#11131A';
+  ctx.fill();
+  ctx.restore();
+}
+
 function renderCaptureSheet(mode: string): void {
   // Hide interactive app chrome cleanly for pure frame inspection
-  for (const sel of ['.topbar', '.workspace', '.tray-panel', '.perf-hud', '.pet-overlay', '.hotspot-reticle']) {
+  for (const sel of ['.topbar', '.workspace', '.tray-panel', '.perf-hud', '.pet-overlay']) {
     const el = document.querySelector<HTMLElement>(sel);
     if (el) el.style.display = 'none';
   }
@@ -180,7 +205,7 @@ function renderCaptureSheet(mode: string): void {
     const h = document.createElement('h1');
     h.className = 'capture-title';
     h.innerHTML =
-      'catcursor — Sheet 1: All 6 Pets Hero Modeling (Light & Dark Studio) <span>Unified Offscreen Sticker · 23° 3D Rig · Sculpted Species Craft</span>';
+      'catcursor v1.2 — Sheet 1: All 6 Anime Chibi Pets (Light & Dark Studio) <span>Plush Chunky Proportions · Seamless Joints · Cel-Shading &amp; Ink Vinyl Sticker</span>';
     stage.append(h);
 
     const grid = document.createElement('div');
@@ -191,7 +216,6 @@ function renderCaptureSheet(mode: string): void {
       for (const pack of PET_PACK_LIST) {
         const ctrl = new PetController({ activePetId: pack.id, mode: 'companion', size: 'L' });
         ctrl.setPointer(300, 300, 1000);
-        // Step a few ticks to get gentle tail curve, then freeze in hero 3/4 pose
         let snap = ctrl.step(1016);
         for (let t = 1032; t <= 1200; t += 16) {
           snap = ctrl.step(t);
@@ -199,13 +223,13 @@ function renderCaptureSheet(mode: string): void {
         const heroSnap: PetRenderSnapshot = {
           ...snap,
           localPetX: CANVAS_LOGICAL_SIZE / 2,
-          localPetY: CANVAS_LOGICAL_SIZE / 2 + 3,
-          localHotspotX: CANVAS_LOGICAL_SIZE * 0.8,
-          localHotspotY: CANVAS_LOGICAL_SIZE * 0.45,
-          heading: 0.24,
-          headYaw: 0.34,
+          localPetY: CANVAS_LOGICAL_SIZE / 2 + 2,
+          localHotspotX: CANVAS_LOGICAL_SIZE * 0.82,
+          localHotspotY: CANVAS_LOGICAL_SIZE * 0.44,
+          heading: 0.28,
+          headYaw: 0.48,
           moveBlend: 0,
-          scale: 1.72,
+          scale: 1.5,
           opacity: 1,
         };
         grid.append(
@@ -214,7 +238,7 @@ function renderCaptureSheet(mode: string): void {
             188,
             theme === 'dark',
             (ctx) => {
-              renderPet2D(ctx, heroSnap, pack, { surfaceTheme: theme, showHotspotAnchor: false });
+              renderPet2D(ctx, heroSnap, pack, { surfaceTheme: theme });
             },
           ),
         );
@@ -225,7 +249,7 @@ function renderCaptureSheet(mode: string): void {
     const h = document.createElement('h1');
     h.className = 'capture-title';
     h.innerHTML =
-      'catcursor — Sheet 2: Distance-Driven Stride IK & 360° Depth-Sorted Turn <span>Row 1: Black Cat Walk · Row 2: Lop Bunny Hop · Row 3: Red Fox 0°→315° Turn</span>';
+      'catcursor v1.2 — Sheet 2: Plush Gait IK & 360° Seamless Turn <span>Row 1: Black Cat Walk · Row 2: Lop Bunny Hop · Row 3: Red Fox 0°→315° Turn</span>';
     stage.append(h);
 
     const makeRow = (cols: number): HTMLElement => {
@@ -251,12 +275,12 @@ function renderCaptureSheet(mode: string): void {
         ...walkSnap,
         localPetX: CANVAS_LOGICAL_SIZE / 2,
         localPetY: CANVAS_LOGICAL_SIZE / 2 + 2,
-        heading: 0.06,
-        headYaw: 0.14,
+        heading: 0.08,
+        headYaw: 0.24,
         gaitPhase: phi,
         moveBlend: 0.92,
         runBlend: 0.25,
-        scale: 1.48,
+        scale: 1.36,
       };
       row1.append(
         createCaptureCard(`Walk #${i + 1} (φ=${phi.toFixed(2)})`, 144, false, (ctx) => {
@@ -269,7 +293,6 @@ function renderCaptureSheet(mode: string): void {
           renderPet2D(ctx, renderSnap, PET_PACKS['black-cat'], {
             clear: false,
             surfaceTheme: 'light',
-            showHotspotAnchor: false,
           });
         }),
       );
@@ -292,14 +315,14 @@ function renderCaptureSheet(mode: string): void {
         ...hopSnap,
         localPetX: CANVAS_LOGICAL_SIZE / 2,
         localPetY: CANVAS_LOGICAL_SIZE / 2 + 4,
-        heading: 0.08,
-        headYaw: 0.16,
+        heading: 0.1,
+        headYaw: 0.24,
         gaitPhase: phi,
         moveBlend: 0.95,
         runBlend: 0.35,
         earSpring: earWave,
         earSpring2: Math.sin(phi - 1.1) * 0.95,
-        scale: 1.46,
+        scale: 1.34,
       };
       row2.append(
         createCaptureCard(`Hop #${i + 1}`, 144, true, (ctx) => {
@@ -312,7 +335,6 @@ function renderCaptureSheet(mode: string): void {
           renderPet2D(ctx, renderSnap, PET_PACKS['lop-bunny'], {
             clear: false,
             surfaceTheme: 'dark',
-            showHotspotAnchor: false,
           });
         }),
       );
@@ -339,11 +361,11 @@ function renderCaptureSheet(mode: string): void {
         headYaw: rad + 0.14,
         gaitPhase: 1.1,
         moveBlend: 0.72,
-        scale: 1.45,
+        scale: 1.32,
       };
       row3.append(
         createCaptureCard(`Turn ${deg}°`, 144, false, (ctx) => {
-          renderPet2D(ctx, renderSnap, foxPack, { surfaceTheme: 'light', showHotspotAnchor: false });
+          renderPet2D(ctx, renderSnap, foxPack, { surfaceTheme: 'light' });
         }),
       );
     }
@@ -352,7 +374,7 @@ function renderCaptureSheet(mode: string): void {
     const h = document.createElement('h1');
     h.className = 'capture-title';
     h.innerHTML =
-      'catcursor — Sheet 3: Deterministic Click Sequence & All Semantic States <span>Row 1: Pixel-Locked Click t=0..120ms + Up · Row 2: All Semantic Forms & Lifecycle</span>';
+      'catcursor v1.2 — Sheet 3: Real-Mouse Avatar Click (Zero Reticle!) & All Semantic States <span>Row 1: Native OS Pointer + Anime Paw Swat &amp; Sparkles · Row 2: All Semantic Forms &amp; Sleep</span>';
     stage.append(h);
 
     const makeRow = (cols: number): HTMLElement => {
@@ -363,9 +385,9 @@ function renderCaptureSheet(mode: string): void {
       return g;
     };
 
-    // Row 1: Pointer hover -> pointerdown t=0, 40, 80, 120ms -> pointerup (avatar mode showing exact reticle alignment!)
+    // Row 1: Real OS arrow pointer + Avatar pet (ZERO crosshair reticle!)
     const row1 = makeRow(6);
-    const clickCtrl = new PetController({ activePetId: 'black-cat', mode: 'avatar', size: 'L' });
+    const clickCtrl = new PetController({ activePetId: 'black-cat', mode: 'avatar', size: 'M' });
     const hx = 240;
     const hy = 240;
     clickCtrl.setPointer(hx, hy, 1000);
@@ -375,38 +397,29 @@ function renderCaptureSheet(mode: string): void {
     }
 
     const clickFrames: { label: string; snap: PetRenderSnapshot }[] = [];
-    clickFrames.push({ label: 'Hover (pointer)', snap: clickCtrl.step(1466) });
+    clickFrames.push({ label: 'Hover (OS Arrow)', snap: clickCtrl.step(1466) });
 
-    // Frame-0 pointerdown!
     clickCtrl.pointerDown(hx, hy, 1500, 0);
-    clickFrames.push({ label: 'Down t=0ms', snap: clickCtrl.step(1501) });
-    clickFrames.push({ label: 'Hold t=40ms', snap: clickCtrl.step(1540) });
-    clickFrames.push({ label: 'Hold t=80ms', snap: clickCtrl.step(1580) });
-    clickFrames.push({ label: 'Hold t=120ms', snap: clickCtrl.step(1620) });
+    clickFrames.push({ label: 'Click t=0ms ✨', snap: clickCtrl.step(1501) });
+    clickFrames.push({ label: 'Swat t=45ms', snap: clickCtrl.step(1545) });
+    clickFrames.push({ label: 'Hold t=85ms', snap: clickCtrl.step(1585) });
 
-    clickCtrl.pointerUp(hx, hy, 1640, 0);
-    clickFrames.push({ label: 'Up + Rebound', snap: clickCtrl.step(1656) });
+    clickCtrl.pointerUp(hx, hy, 1610, 0);
+    clickCtrl.pointerDown(hx, hy, 1660, 0);
+    clickFrames.push({ label: 'Double-Tap ^ω^', snap: clickCtrl.step(1680) });
+
+    clickCtrl.pointerUp(hx, hy, 1710, 0);
+    clickFrames.push({ label: 'Up + Rebound', snap: clickCtrl.step(1735) });
 
     for (const item of clickFrames) {
       row1.append(
         createCaptureCard(item.label, 176, false, (ctx) => {
-          // Crosshair target axes centered at exact localHotspotX/Y to prove 0px drift!
-          const tx = item.snap.localHotspotX;
-          const ty = item.snap.localHotspotY;
-          ctx.strokeStyle = 'rgba(239, 68, 68, 0.38)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(tx - 18, ty);
-          ctx.lineTo(tx + 18, ty);
-          ctx.moveTo(tx, ty - 18);
-          ctx.lineTo(tx, ty + 18);
-          ctx.stroke();
-
           renderPet2D(ctx, item.snap, PET_PACKS['black-cat'], {
-            clear: false,
+            clear: true,
             surfaceTheme: 'light',
-            showHotspotAnchor: true,
           });
+          // Draw crisp native OS mouse arrow at exact click point (NO crosshair reticle!)
+          drawNativeOsPointerArrow(ctx, item.snap.localHotspotX, item.snap.localHotspotY);
         }),
       );
     }
@@ -425,7 +438,7 @@ function renderCaptureSheet(mode: string): void {
       { label: 'wait (spin)', petId: 'shiba-corgi', semantic: 'wait' },
       { label: 'grabbing (cling)', petId: 'black-cat', semantic: 'grabbing' },
       { label: 'resize (diag)', petId: 'red-fox', semantic: 'resize', resizeAxis: 'diag-nwse' },
-      { label: 'not-allowed', petId: 'black-cat', semantic: 'not-allowed', dark: true },
+      { label: 'not-allowed (o)', petId: 'black-cat', semantic: 'not-allowed', dark: true },
       { label: 'crosshair (25%)', petId: 'lop-bunny', semantic: 'crosshair', dark: true },
       { label: 'sit (20s idle)', petId: 'shiba-corgi', semantic: 'default', phase: 'sitting' },
       { label: 'sleep (60s Zzz)', petId: 'capybara', semantic: 'default', phase: 'sleeping', dark: true },
@@ -447,15 +460,14 @@ function renderCaptureSheet(mode: string): void {
         ...s,
         localPetX: CANVAS_LOGICAL_SIZE / 2,
         localPetY: CANVAS_LOGICAL_SIZE / 2 + 2,
-        heading: 0.25,
-        headYaw: 0.32,
-        scale: s.scale * 1.38,
+        heading: 0.28,
+        headYaw: 0.44,
+        scale: s.scale * 1.24,
       };
       row2.append(
         createCaptureCard(spec.label, 144, Boolean(spec.dark), (ctx) => {
           renderPet2D(ctx, outSnap, PET_PACKS[spec.petId], {
             surfaceTheme: spec.dark ? 'dark' : 'light',
-            showHotspotAnchor: false,
           });
         }),
       );
@@ -481,7 +493,6 @@ function bootstrap(): void {
   const urlTheme = params.get('theme');
 
   const overlayCanvas = requireElement<HTMLCanvasElement>('pet-overlay');
-  const hotspotReticle = requireElement<HTMLElement>('hotspot-reticle');
   let overlayCtx = setupCanvasDpr(overlayCanvas, CANVAS_LOGICAL_SIZE);
 
   window.addEventListener('resize', () => {
@@ -500,6 +511,7 @@ function bootstrap(): void {
   const perfHud = requireElement<HTMLElement>('perf-hud');
   const panicBtn = requireElement<HTMLButtonElement>('panic-btn');
   const panicLabel = requireElement<HTMLElement>('panic-label');
+  const hideSystemCursorToggle = requireElement<HTMLInputElement>('hide-system-cursor');
   const stiffnessRange = requireElement<HTMLInputElement>('stiffness-range');
   const stiffnessVal = requireElement<HTMLElement>('stiffness-val');
   const yieldText = requireElement<HTMLInputElement>('yield-text');
@@ -542,34 +554,21 @@ function bootstrap(): void {
   let isSimulatedWait = false;
   let hudVisible = true;
 
-  // Synchronous pixel-locked anchor coordinates (0px spring lag!)
+  // Synchronous real-mouse coordinates (0px spring lag, ZERO reticle!)
   let syncHotspotX = window.innerWidth * 0.45;
   let syncHotspotY = 220;
-  let pulseTimer: number | null = null;
 
-  function syncHotspotLayer(x: number, y: number): void {
+  function syncHotspotCoords(x: number, y: number): void {
     syncHotspotX = x;
     syncHotspotY = y;
-    hotspotReticle.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-  }
-
-  function triggerReticlePulse(): void {
-    hotspotReticle.classList.remove('pulse-active');
-    // Force reflow so rapid double-clicks re-trigger pulse on frame 0
-    void hotspotReticle.offsetWidth;
-    hotspotReticle.classList.add('pulse-active');
-    if (pulseTimer !== null) {
-      window.clearTimeout(pulseTimer);
-    }
-    pulseTimer = window.setTimeout(() => {
-      hotspotReticle.classList.remove('pulse-active');
-    }, 170);
   }
 
   function applySettingsToDom(settings: UserSettings): void {
     saveSettings(settings);
     const root = document.documentElement;
-    root.classList.toggle('catcursor-avatar-mode', settings.mode === 'avatar' && !settings.hidden);
+    // Real OS mouse cursor stays visible in BOTH Companion and Avatar modes by default!
+    // Only hide OS cursor when user explicitly checks optional hideSystemCursor toggle.
+    root.classList.toggle('catcursor-hide-os-cursor', settings.hideSystemCursor && !settings.hidden);
     root.classList.toggle('catcursor-yield-native-text', settings.smartYield.yieldOnText);
     root.classList.toggle('catcursor-yield-native-crosshair', settings.smartYield.yieldOnCrosshair);
 
@@ -582,6 +581,7 @@ function bootstrap(): void {
       btn.classList.toggle('active', btn.dataset['size'] === settings.size);
     }
 
+    hideSystemCursorToggle.checked = settings.hideSystemCursor;
     stiffnessRange.value = String(settings.stiffness);
     stiffnessVal.textContent = `${settings.stiffness.toFixed(2)}×`;
     yieldText.checked = settings.smartYield.yieldOnText;
@@ -590,7 +590,6 @@ function bootstrap(): void {
 
     panicLabel.textContent = settings.hidden ? 'Show Pet' : 'Hide Pet';
     overlayCanvas.style.display = settings.hidden ? 'none' : 'block';
-    hotspotReticle.style.display = settings.hidden ? 'none' : 'block';
 
     const pack = controller.getPetPack();
     stripPet.textContent = `${pack.localizedName.zh} ${pack.localizedName.en}`;
@@ -659,6 +658,12 @@ function bootstrap(): void {
       }
     });
   }
+
+  hideSystemCursorToggle.addEventListener('change', () => {
+    applySettingsToDom(
+      controller.updateSettings({ hideSystemCursor: hideSystemCursorToggle.checked }),
+    );
+  });
 
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-size]')) {
     btn.addEventListener('click', () => {
@@ -1000,19 +1005,12 @@ function bootstrap(): void {
     }
 
     controller.setCursorSemantic(semantic, axis);
-
-    // Yield custom avatar reticle when Smart Yield restores native text/crosshair cursor
-    const settings = controller.getSettings();
-    const yieldNative =
-      (semantic === 'text' && settings.smartYield.yieldOnText) ||
-      (semantic === 'crosshair' && settings.smartYield.yieldOnCrosshair);
-    hotspotReticle.classList.toggle('yield-native', yieldNative);
   }
 
   window.addEventListener(
     'pointermove',
     (e) => {
-      syncHotspotLayer(e.clientX, e.clientY);
+      syncHotspotCoords(e.clientX, e.clientY);
       controller.setPointer(e.clientX, e.clientY, performance.now());
       detectSemanticUnderTarget(e.target);
     },
@@ -1023,19 +1021,16 @@ function bootstrap(): void {
     'pointerdown',
     (e) => {
       const tStart = performance.now();
-      syncHotspotLayer(e.clientX, e.clientY);
+      syncHotspotCoords(e.clientX, e.clientY);
       if (e.button === 0) {
-        hotspotReticle.classList.add('pressed');
-        triggerReticlePulse();
         controller.pointerDown(e.clientX, e.clientY, tStart, e.button);
 
-        // Render frame-0 immediately on pointerdown for true 0ms press-to-visual contact latch!
+        // Render frame-0 immediately on pointerdown for true 0ms paw-swat + sparkle feedback!
         if (!controller.getSettings().hidden) {
           const snap = controller.step(tStart);
           overlayCanvas.style.transform = `translate3d(${snap.overlayOriginX.toFixed(1)}px, ${snap.overlayOriginY.toFixed(1)}px, 0)`;
           renderPet2D(overlayCtx, snap, controller.getPetPack(), {
             surfaceTheme: getActiveTheme(),
-            showHotspotAnchor: false,
           });
         }
         const latencyMs = Math.max(0, performance.now() - tStart);
@@ -1048,21 +1043,20 @@ function bootstrap(): void {
   );
 
   const handlePointerRelease = (e: PointerEvent): void => {
-    syncHotspotLayer(e.clientX, e.clientY);
-    hotspotReticle.classList.remove('pressed');
+    syncHotspotCoords(e.clientX, e.clientY);
     controller.pointerUp(e.clientX, e.clientY, performance.now(), e.button);
     detectSemanticUnderTarget(e.target);
   };
   window.addEventListener('pointerup', handlePointerRelease, { passive: true });
   window.addEventListener('pointercancel', handlePointerRelease, { passive: true });
 
-  // Initialize pet cleanly in open space right of hero status strip facing 3/4 forward
-  const initX = Math.min(window.innerWidth - 440, 860);
-  const initY = 178;
-  syncHotspotLayer(initX, initY);
+  // Initialize pet cleanly in open space right of hero banner facing 3/4 forward
+  const initX = Math.min(window.innerWidth - 415, 975);
+  const initY = 148;
+  syncHotspotCoords(initX, initY);
   controller.setPointer(initX - 42, initY - 12, performance.now() - 80);
   controller.setPointer(initX, initY, performance.now());
-  controller.snapPoseForCapture(0.24, 0.32);
+  controller.snapPoseForCapture(0.28, 0.44);
 
   // --- Adaptive FPS Animation Loop ---
   let framesInSecond = 0;
@@ -1086,7 +1080,6 @@ function bootstrap(): void {
     overlayCanvas.style.transform = `translate3d(${snapshot.overlayOriginX.toFixed(1)}px, ${snapshot.overlayOriginY.toFixed(1)}px, 0)`;
     renderPet2D(overlayCtx, snapshot, controller.getPetPack(), {
       surfaceTheme: getActiveTheme(),
-      showHotspotAnchor: false,
     });
     lastRenderDurationMs = performance.now() - t0;
 

@@ -570,11 +570,11 @@ export class PetController {
       this.settings.stiffness * this.petPack.traits.defaultStiffness;
     const dampingFactor = this.petPack.traits.defaultDamping;
 
-    const baseOmega = this.settings.mode === 'avatar' ? 27 : 15.8;
+    const baseOmega = this.settings.mode === 'avatar' ? 34 : 15.2;
     const omega = baseOmega * Math.sqrt(clampNumber(stiffnessFactor, 0.3, 2.5));
     const stiffnessK = omega * omega;
-    // Critically damped zeta ~ 0.92 * dampingFactor for zero jittery overshoot
-    const dampingC = 2 * omega * 0.92 * dampingFactor;
+    // Critically damped zeta ~ 0.94 * dampingFactor for zero jittery overshoot
+    const dampingC = 2 * omega * 0.94 * dampingFactor;
 
     const substeps = this.settings.reducedMotion
       ? 1
@@ -657,9 +657,12 @@ export class PetController {
         this.headYaw = lerpAngle(this.headYaw, desiredHeadYaw, 1 - Math.exp(-dtSec * 18));
         this.heading = lerpAngle(this.heading, desiredBodyYaw, 1 - Math.exp(-dtSec * 10.5));
       } else if (distToHotspot > 3.5) {
-        const lookAngle = Math.atan2(toHotspotY, toHotspotX);
+        // Viewer-friendly 3/4 look angle when settled beside cursor: face horizontally toward
+        // the pointer while maintaining a slight forward tilt (+Y) so the user always sees
+        // the pet's expressive anime face instead of the back of its head!
+        const friendlyY = Math.max(toHotspotY * 0.22, 10);
+        const lookAngle = Math.atan2(friendlyY, toHotspotX);
         this.headYaw = lerpAngle(this.headYaw, lookAngle, 1 - Math.exp(-dtSec * 14));
-        // Torso follows head lazily so head can glance before body pivots
         const yawGap = Math.abs(normalizeAngle(this.headYaw - this.heading));
         const bodyFollowRate = yawGap > 0.45 ? 7.5 : 3.8;
         this.heading = lerpAngle(this.heading, this.headYaw, 1 - Math.exp(-dtSec * bodyFollowRate));
@@ -929,19 +932,20 @@ export class PetController {
     const scale = PET_SIZE_SCALES[this.settings.size];
 
     if (this.settings.mode === 'avatar') {
-      // Ergonomic bottom-right cursor quadrant: keeps the pixel-locked precision reticle
-      // 100% unobstructed in open air at (pointerX, pointerY) while the pet faces & paws directly at it!
+      // Avatar mode (real OS cursor directly usable, ZERO reticle!):
+      // Hugs tightly beside the bottom-right of the real mouse pointer with near-0 latency
+      // while leaving crisp breathing room around the OS arrow tip (zero overlap with ears!).
       return {
-        x: 29 * scale,
-        y: 28 * scale,
+        x: 31 * scale,
+        y: 30 * scale,
       };
     }
 
-    // Companion mode: trail 14-18px behind/beside hardware cursor hotspot
+    // Companion mode: playful spring trailing behind/beside the real mouse cursor
     const moveDx = this.pointerX - this.prevPointerX;
     const moveDy = this.pointerY - this.prevPointerY;
     const moveLen = Math.hypot(moveDx, moveDy);
-    const companionDist = 16;
+    const companionDist = 20;
 
     if (moveLen > 2.5 && this.pointerSpeed > 90) {
       return {
@@ -950,8 +954,8 @@ export class PetController {
       };
     }
 
-    // Rest snugly at bottom-right of hardware cursor tip so tip stays 100% clear
-    return { x: 15, y: 14 };
+    // Rest warmly at bottom-right of real cursor tip so tip stays 100% clear
+    return { x: 16, y: 15 };
   }
 
   private computeSmartYield(): {

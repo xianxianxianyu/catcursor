@@ -149,6 +149,7 @@ export interface UserSettings {
   readonly smartYield: SmartYieldConfig;
   readonly panicHotkey: string;
   readonly hidden: boolean;
+  readonly hideSystemCursor: boolean;
   readonly reducedMotion: boolean;
   readonly surfaceTheme: SurfaceThemePreference;
 }
@@ -169,6 +170,7 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
   smartYield: DEFAULT_SMART_YIELD,
   panicHotkey: 'Alt+Shift+P',
   hidden: false,
+  hideSystemCursor: false,
   reducedMotion: false,
   surfaceTheme: 'auto',
 };
@@ -420,6 +422,11 @@ export function parseUserSettings(input: unknown): UserSettings {
   const hidden =
     typeof input['hidden'] === 'boolean' ? input['hidden'] : DEFAULT_USER_SETTINGS.hidden;
 
+  const hideSystemCursor =
+    typeof input['hideSystemCursor'] === 'boolean'
+      ? input['hideSystemCursor']
+      : DEFAULT_USER_SETTINGS.hideSystemCursor;
+
   const reducedMotion =
     typeof input['reducedMotion'] === 'boolean'
       ? input['reducedMotion']
@@ -441,6 +448,7 @@ export function parseUserSettings(input: unknown): UserSettings {
     smartYield,
     panicHotkey,
     hidden,
+    hideSystemCursor,
     reducedMotion,
     surfaceTheme,
   };

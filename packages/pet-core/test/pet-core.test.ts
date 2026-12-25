@@ -166,6 +166,10 @@ describe('UserSettings sync schema & CSS cursor mapper', () => {
     assert.equal(parsed.smartYield.yieldOnText, false);
     assert.equal(parsed.smartYield.rapidMotionThresholdPxPerSec, 600);
     assert.equal(parsed.hidden, true);
+    assert.equal(parsed.hideSystemCursor, false);
+
+    const withHiddenOs = parseUserSettings({ hideSystemCursor: true });
+    assert.equal(withHiddenOs.hideSystemCursor, true);
 
     const roundtripped = parseUserSettings(JSON.parse(serializeUserSettings(parsed)));
     assert.deepEqual(roundtripped, parsed);
