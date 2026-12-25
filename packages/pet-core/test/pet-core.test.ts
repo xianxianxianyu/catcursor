@@ -12,12 +12,15 @@ import {
   PET_PACKS,
   PetController,
   SWAT_DURATION_MS,
+  TAIL_NODE_COUNT,
   getPetPackById,
   isPanicHotkeyEvent,
   mapCssCursorToSemantic,
   parseUserSettings,
+  projectPoint3D,
   renderPet2D,
   serializeUserSettings,
+  solveTwoBoneIK,
   validatePetPack,
   type Canvas2DLike,
   type ResizeAxis,
@@ -328,5 +331,103 @@ describe('renderPet2D headless smoke test across all 6 pets & 9 forms', () => {
     const hiddenRec = createRecordingContext();
     renderPet2D(hiddenRec.ctx, hiddenSnap, PET_PACKS['black-cat']);
     assert.equal(hiddenRec.stats.drawOps, 0);
+  });
+});
+
+describe('Craft upgrades: 3D depth sorting, distance-driven IK, deterministic clicks', () => {
+  it('depth-sorts left/right limbs cleanly across 0° and 180° turns and solves 2-bone IK', () => {
+    const baseTf = {
+      centerX: 72,
+      centerY: 72,
+      scale: 1,
+      yaw: 0,
+      pitch: 0,
+      roll: 0,
+      stretchX: 1,
+      stretchY: 1,
+      stretchZ: 1,
+      liftZ: 0,
+    };
+    const rightAt0 = projectPoint3D({ x: 0, y: 6, z: 4 }, { ...baseTf, yaw: 0 });
+    const leftAt0 = projectPoint3D({ x: 0, y: -6, z: 4 }, { ...baseTf, yaw: 0 });
+    assert.ok(rightAt0.depth > leftAt0.depth, 'At yaw=0 right limb must be closer to camera');
+
+    const rightAt180 = projectPoint3D({ x: 0, y: 6, z: 4 }, { ...baseTf, yaw: Math.PI });
+    const leftAt180 = projectPoint3D({ x: 0, y: -6, z: 4 }, { ...baseTf, yaw: Math.PI });
+    assert.ok(leftAt180.depth > rightAt180.depth, 'At yaw=180 left limb must be closer to camera');
+
+    const joint = solveTwoBoneIK({ x: 5, y: 4, z: 10 }, { x: 5, y: 4, z: 0 }, 6, 6, -1);
+    assert.ok(Number.isFinite(joint.x) && Number.isFinite(joint.z));
+    assert.ok(joint.x < 5, 'Elbow/hock bendDir=-1 should bend backward in local -X');
+  });
+
+  it('drives gait phase strictly from integrated displacement and stays 60Hz/120Hz consistent', () => {
+    const ctrl60 = new PetController({ mode: 'companion', activePetId: 'black-cat' });
+    const ctrl120 = new PetController({ mode: 'companion', activePetId: 'black-cat' });
+
+    ctrl60.setPointer(100, 100, 1000);
+    ctrl120.setPointer(100, 100, 1000);
+
+    // Move pointer 240px to the right and step both at 60Hz vs 120Hz
+    ctrl60.setPointer(340, 100, 1016);
+    ctrl120.setPointer(340, 100, 1016);
+
+    let s60 = ctrl60.step(1016);
+    for (let t = 1032; t <= 1400; t += 16) {
+      s60 = ctrl60.step(t);
+    }
+
+    let s120 = ctrl120.step(1008);
+    for (let t = 1016; t <= 1400; t += 8) {
+      s120 = ctrl120.step(t);
+    }
+
+    assert.ok(Math.abs(s60.petX - s120.petX) < 2.0, `Expected 60Hz/120Hz parity, got ${s60.petX} vs ${s120.petX}`);
+    assert.ok(s60.gaitPhase > 4.0, 'Expected distance-driven gait phase to advance during walk');
+    assert.equal(s60.tailSway.length, TAIL_NODE_COUNT);
+
+    // Once completely stopped, gait phase should freeze cleanly (zero idle foot-sliding)
+    for (let t = 1416; t <= 2600; t += 16) {
+      s60 = ctrl60.step(t);
+    }
+    const phaseAtRest = s60.gaitPhase;
+    const afterRest = ctrl60.step(2700);
+    assert.equal(afterRest.gaitPhase, phaseAtRest);
+  });
+
+  it('executes deterministic frame-0 pointerDown, hold, double-click, drag-latch, and pointerUp', () => {
+    const ctrl = new PetController({ mode: 'avatar', activePetId: 'black-cat' });
+    ctrl.setPointer(300, 260, 1000);
+    ctrl.step(1016);
+
+    // Frame-0 contact latch on pointerDown
+    ctrl.pointerDown(312.5, 274.25, 1032, 0);
+    const downSnap = ctrl.step(1033);
+    assert.equal(downSnap.pointerX, 312.5);
+    assert.equal(downSnap.pointerY, 274.25);
+    assert.equal(downSnap.isPointerDown, true);
+    assert.ok(downSnap.clickPressAmount > 0.85, 'Frame-0 click press latch must engage immediately');
+
+    // Holding keeps press latched; moving >4px triggers deterministic dragLatch
+    ctrl.setCursorSemantic('grab');
+    ctrl.setPointer(322, 280, 1080);
+    const dragSnap = ctrl.step(1096);
+    assert.equal(dragSnap.dragLatched, true);
+    assert.equal(dragSnap.semantic, 'grabbing');
+    // Attempting to flick back to 'grab' while latched should NOT oscillate
+    ctrl.setCursorSemantic('grab');
+    assert.equal(ctrl.step(1112).semantic, 'grabbing');
+
+    // Release clears latch and emits crisp rebound
+    ctrl.pointerUp(322, 280, 1130, 0);
+    const upSnap = ctrl.step(1135);
+    assert.equal(upSnap.isPointerDown, false);
+    assert.equal(upSnap.dragLatched, false);
+    assert.ok(upSnap.releaseRebound > 0.5);
+
+    // Rapid second click within 320ms triggers doubleClickAccent
+    ctrl.pointerDown(322, 280, 1200, 0);
+    const dblSnap = ctrl.step(1205);
+    assert.ok(dblSnap.doubleClickAccent > 0.7);
   });
 });

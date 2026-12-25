@@ -16,9 +16,9 @@
       <div class="brand">
         <div class="brand-badge" aria-hidden="true">🐾</div>
         <div>
-          <h1>catcursor <span class="version-pill">v1.0</span></h1>
+          <h1>catcursor <span class="version-pill">v1.1 Craft</span></h1>
           <p class="subtitle">
-            贴身随行 / 沉浸化身双模式 · 6 只 3D→2D 程序化贴纸萌宠 · 9 种真实光标语义
+            立体 3D→2D 统一贴纸轮廓 · 距离驱动零滑步 IK · 0px 延迟像素锁定确定性点击
           </p>
         </div>
       </div>
@@ -45,8 +45,8 @@
         <div>
           <h2>真实 OS / App 光标体验实验室</h2>
           <p>
-            移动鼠标体验零延迟原生热区贴身随行（<code>companion</code>）或 1px 高对比锚点化身（<code>avatar</code>）。
-            在下方各交互区域悬停、点击、输入、拖拽、缩放或快速摇晃鼠标，观察萌宠实时响应全部 9 种光标语义与智能让位（Smart Yield）。
+            热区锚点 <code>(hx, hy)</code> 与萌宠身体完全解耦：<strong>0px 弹簧滞后、0px 呼吸漂移</strong>。
+            在 <code>companion</code> 模式下原生指针 1:1 精准命中；在 <code>avatar</code> 模式下独立高对比 1px 准星层同步锁死热点像素，<code>pointerdown</code> 第 0 帧即刻触达反馈。
           </p>
         </div>
         <div class="live-status-strip" aria-live="polite">
@@ -63,8 +63,98 @@
             <strong id="strip-phase">active</strong>
           </div>
           <div class="status-pill">
+            <span>Click State</span>
+            <strong id="strip-click">idle</strong>
+          </div>
+          <div class="status-pill">
             <span>Smart Yield</span>
             <strong id="strip-yield">standby</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Deterministic Click Precision Lab -->
+      <section class="precision-lab" aria-label="Deterministic Click Precision Lab">
+        <div class="precision-lab-head">
+          <div>
+            <span class="semantic-tag">deterministic click lab</span>
+            <h3>确定性点击精度测试台 (0px 漂移 · 第 0 帧触达验证)</h3>
+          </div>
+          <div class="precision-metrics" aria-live="polite">
+            <span class="metric-chip">Anchor Δ <strong id="lab-delta">0.0px, 0.0px</strong></span>
+            <span class="metric-chip">Press→Visual <strong id="lab-latency">0.0ms</strong></span>
+            <span class="metric-chip">Micro Hits <strong id="lab-hits">0 / 0</strong></span>
+            <span class="metric-chip">Double-Tap <strong id="lab-dbl">0</strong></span>
+          </div>
+        </div>
+
+        <div class="precision-lab-grid">
+          <!-- A. Micro-Buttons (14x14 & 18x18) -->
+          <div class="lab-panel">
+            <div class="lab-panel-title">
+              <strong>14×14px &amp; 18×18px 极小按钮零误触验证</strong>
+              <span>点中周围灰色区计为 Miss</span>
+            </div>
+            <div id="micro-target-deck" class="micro-target-deck">
+              <div class="micro-group">
+                <span class="micro-size-label">14×14</span>
+                <button type="button" class="micro-btn size-14" data-micro-btn title="14×14 close">✕</button>
+                <button type="button" class="micro-btn size-14" data-micro-btn title="14×14 check">✓</button>
+                <button type="button" class="micro-btn size-14" data-micro-btn title="14×14 plus">＋</button>
+                <button type="button" class="micro-btn size-14" data-micro-btn title="14×14 minus">－</button>
+              </div>
+              <div class="micro-group">
+                <span class="micro-size-label">18×18</span>
+                <button type="button" class="micro-btn size-18" data-micro-btn title="18×18 star">★</button>
+                <button type="button" class="micro-btn size-18" data-micro-btn title="18×18 pin">●</button>
+                <button type="button" class="micro-btn size-18" data-micro-btn title="18×18 close">✕</button>
+                <button type="button" class="micro-btn size-18" data-micro-btn title="18×18 gear">◆</button>
+              </div>
+            </div>
+            <div class="lab-inline-tools">
+              <button id="rapid-dbl-btn" type="button" class="mini-pill-btn">
+                Rapid Double-Click Pad (<span id="rapid-tap-count">0</span> taps)
+              </button>
+              <div id="latch-drag-handle" class="latch-drag-handle" title="Press & drag >4px to verify deterministic drag-latch">
+                ⋮⋮ Drag-Latch Rail (<span id="latch-state">idle</span>)
+              </div>
+            </div>
+          </div>
+
+          <!-- B. Pixel-Precision Bullseye Pad -->
+          <div class="lab-panel">
+            <div class="lab-panel-title">
+              <strong>像素级靶心落点校验</strong>
+              <span id="bullseye-readout">Click target center to measure accuracy</span>
+            </div>
+            <div id="bullseye-pad" class="bullseye-pad" role="button" tabindex="0" aria-label="Pixel precision bullseye pad">
+              <div class="bullseye-ring ring-outer"></div>
+              <div class="bullseye-ring ring-mid"></div>
+              <div class="bullseye-ring ring-inner"></div>
+              <div class="bullseye-axis-x"></div>
+              <div class="bullseye-axis-y"></div>
+              <div class="bullseye-core"></div>
+              <div id="bullseye-hit-dot" class="bullseye-hit-dot" hidden></div>
+            </div>
+          </div>
+
+          <!-- C. Character-Level Selection Box -->
+          <div class="lab-panel">
+            <div class="lab-panel-title">
+              <strong>字符级精准选字 (零遮挡)</strong>
+              <span id="char-sel-readout">Selection: none</span>
+            </div>
+            <input
+              id="char-select-input"
+              class="char-select-input"
+              type="text"
+              value="const hx = e.clientX; // exact 1px caret"
+              spellcheck="false"
+              aria-label="Character-level text selection verification"
+            />
+            <p class="lab-hint">
+              在任意字符间点击或拖选，Smart Yield 立刻退避且不抢焦点，<code>pointerdown</code> 与 <code>pointerup</code> 坐标完全对齐。
+            </p>
           </div>
         </div>
       </section>
@@ -74,10 +164,10 @@
         <article class="zone-card">
           <div class="zone-header">
             <span class="semantic-tag">pointer</span>
-            <h3>抬爪蓄力 + ≤120ms 轻拍</h3>
+            <h3>抬爪蓄力 + 第 0 帧精准轻拍</h3>
           </div>
           <p class="zone-desc">
-            悬停按钮时萌宠压低身姿抬起前爪；左键点击立即向热点轻拍并触发利落光环。
+            悬停按钮时萌宠压低身姿抬起前爪；左键按下即刻沿热点向量轻拍并按住锁定，松开清脆回弹。
           </p>
           <div class="pointer-actions">
             <button id="swat-target-1" class="tactile-btn" type="button">
@@ -115,7 +205,7 @@ catcursor 在 text (I-Beam) 状态下会自动缩小并避让到右下方，保�
             <h3>抓握贴靠 + 拖拽挤压拉伸</h3>
           </div>
           <p class="zone-desc">
-            按住并快速拖动卡片，萌宠会抱紧光标并随拖拽加速度产生弹性拉伸与回弹。
+            按住拖动超过 4px 确定性锁入 grabbing 态，随拖拽加速度产生弹性拉伸与回弹，绝不来回闪跳。
           </p>
           <div id="drag-arena" class="drag-arena">
             <div class="drag-card" data-drag-card style="left: 16px; top: 16px">
@@ -124,7 +214,7 @@ catcursor 在 text (I-Beam) 状态下会自动缩小并避让到右下方，保�
             </div>
             <div class="drag-card accent-card" data-drag-card style="left: 148px; top: 44px">
               <strong>Card B</strong>
-              <span>Squash & stretch</span>
+              <span>Squash &amp; stretch</span>
             </div>
           </div>
         </article>
@@ -227,7 +317,7 @@ catcursor 在 text (I-Beam) 状态下会自动缩小并避让到右下方，保�
           <a href="https://www.behance.net/bitanpaul" target="_blank" rel="noopener noreferrer">Bitan Paul — behance.net/bitanpaul</a>）.
         </p>
         <p class="footer-meta">
-          catcursor v1 · Tight 144×144 GPU-translated overlay · Adaptive 10–120 FPS · MIT License
+          catcursor · Offscreen Unified Sticker Compositing · Distance-Driven 2-Bone IK · Zero-Lag Pixel-Locked Hotspot · MIT License
         </p>
       </footer>
     </main>
@@ -324,11 +414,34 @@ catcursor 在 text (I-Beam) 状态下会自动缩小并避让到右下方，保�
     <div id="perf-hud" class="perf-hud" aria-live="off">
       <span>FPS <strong id="hud-fps">0</strong>/<span id="hud-target">120</span></span>
       <span>Render <strong id="hud-ms">0.0</strong>ms</span>
-      <span>Box <strong>144×144</strong></span>
+      <span>Anchor <strong>0px lag</strong></span>
     </div>
 
     <!-- Tight 144x144 Click-Through Procedural Pet Overlay -->
     <canvas id="pet-overlay" class="pet-overlay" aria-hidden="true"></canvas>
+
+    <!-- Zero-Lag Pixel-Locked Synchronous Hotspot Layer (0px spring lag, 0px breathing drift) -->
+    <div id="hotspot-reticle" class="hotspot-reticle" aria-hidden="true">
+      <svg class="reticle-svg" viewBox="-14 -14 28 28" width="28" height="28">
+        <circle class="reticle-pulse" cx="0" cy="0" r="5" />
+        <g class="reticle-avatar-parts">
+          <line class="reticle-tick-outer" x1="-10" y1="0" x2="-6.5" y2="0" />
+          <line class="reticle-tick-outer" x1="6.5" y1="0" x2="10" y2="0" />
+          <line class="reticle-tick-outer" x1="0" y1="-10" x2="0" y2="-6.5" />
+          <line class="reticle-tick-outer" x1="0" y1="6.5" x2="0" y2="10" />
+          <circle class="reticle-ring-outer" cx="0" cy="0" r="4.5" />
+          <line class="reticle-tick-inner" x1="-10" y1="0" x2="-6.5" y2="0" />
+          <line class="reticle-tick-inner" x1="6.5" y1="0" x2="10" y2="0" />
+          <line class="reticle-tick-inner" x1="0" y1="-10" x2="0" y2="-6.5" />
+          <line class="reticle-tick-inner" x1="0" y1="6.5" x2="0" y2="10" />
+          <circle class="reticle-ring-inner" cx="0" cy="0" r="4.5" />
+          <circle class="reticle-core" cx="0" cy="0" r="1.2" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Deterministic Frame Capture Stage (activated only via ?capture=...) -->
+    <div id="capture-stage" class="capture-stage" hidden></div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
