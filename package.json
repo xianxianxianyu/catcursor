@@ -1,0 +1,22 @@
+{
+  "name": "catcursor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "High-performance multi-platform procedural pet cursor companion & avatar (Web, Chrome/Edge MV3, Ubuntu GNOME Shell Wayland). Inspired by Bitan Paul.",
+  "license": "MIT",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @catcursor/web dev",
+    "test": "pnpm --filter @catcursor/pet-core test",
+    "typecheck": "pnpm --filter @catcursor/pet-core build && pnpm -r typecheck",
+    "build": "pnpm --filter @catcursor/pet-core build && pnpm --filter @catcursor/web build && pnpm --filter @catcursor/extension build",
+    "verify:gnome": "node scripts/verify-gnome-extension.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}

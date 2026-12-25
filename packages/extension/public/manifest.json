@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "catcursor — Cute Procedural Pet Cursor",
+  "version": "1.0.0",
+  "description": "High-performance procedural pet cursor companion & avatar (6 pets, 9 cursor semantics, Smart Yield). Inspired by Bitan Paul.",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "catcursor Settings",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

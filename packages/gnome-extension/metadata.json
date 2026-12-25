@@ -1,0 +1,8 @@
+{
+  "uuid": "catcursor@xianxianxianyu.github.io",
+  "name": "catcursor — Procedural Pet Cursor",
+  "description": "High-performance multi-pet procedural cursor companion & avatar for GNOME Shell Wayland (6 pets, spring-damper physics, Cairo sticker outline). Inspired by Bitan Paul (https://www.behance.net/bitanpaul).",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "url": "https://github.com/xianxianxianyu/catcursor",
+  "version": 1
+}

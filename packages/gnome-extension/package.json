@@ -1,0 +1,10 @@
+{
+  "name": "@catcursor/gnome-extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Native Ubuntu GNOME Shell 45-50 Wayland procedural pet cursor extension using St.DrawingArea + Cairo.",
+  "scripts": {
+    "typecheck": "node ../../scripts/verify-gnome-extension.mjs"
+  }
+}
