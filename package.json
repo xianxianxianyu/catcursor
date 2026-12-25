@@ -10,9 +10,11 @@
     "node": ">=22.0.0"
   },
   "scripts": {
+    "dev": "pnpm --filter @catcursor/web dev",
+    "preview": "pnpm --filter @catcursor/web preview",
     "test": "pnpm --filter @catcursor/pet-core test",
     "typecheck": "pnpm --filter @catcursor/pet-core build && pnpm -r typecheck",
-    "build": "pnpm --filter @catcursor/pet-core build && pnpm --filter @catcursor/gnome-extension build",
+    "build": "pnpm --filter @catcursor/pet-core build && pnpm --filter @catcursor/web build && pnpm --filter @catcursor/gnome-extension build",
     "verify:gnome": "node scripts/verify-gnome-extension.mjs",
     "install:gnome": "bash scripts/install-gnome-extension.sh"
   },

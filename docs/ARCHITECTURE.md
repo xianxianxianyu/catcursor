@@ -7,7 +7,7 @@
 ## 1. Design Principles
 
 1. **Native Desktop First — Zero-Latency Hardware Cursor Hybrid UX**
-   - `catcursor` is built strictly as an OS-level desktop cursor experience, not a browser extension or web page widget.
+   - `catcursor` is built as an OS-level native desktop cursor experience (not a browser extension), paired with a local interactive desktop-simulator preview (`apps/web`) for instant browser testing of all pets, physics, and cursor semantics.
    - Default `companion` mode preserves the OS hardware cursor plane so clicks and drags suffer **0 ms** extra latency and **0 px** hit-test ambiguity.
    - Optional `avatar` mode draws a fixed 1 px high-contrast reticle at the exact hotspot while pairing with **Smart Yield** on precision targets (`text`, `crosshair`, rapid flicks).
 2. **Tight Bounding-Box Surface (`144×144` logical px)**
@@ -40,12 +40,15 @@ flowchart LR
     Schema --> Phys --> Proj --> R2D
   end
 
-  subgraph Desktop["Native Desktop Adapters (Tight 144x144 Click-Through Overlay)"]
+  subgraph Desktop["Native Desktop Adapters & Local Preview (Tight 144x144 Click-Through Overlay)"]
     Gnome["packages/gnome-extension (Linux GNOME Shell 45-50 Wayland + Cairo)"]
+    WebPreview["apps/web (Localhost Interactive Desktop-Simulator Preview)"]
     X11["Linux X11 Planned (XComposite ARGB32 + XFixes)"]
     Win["Windows Planned (DirectComposition + GetCursorInfo)"]
     Mac["macOS Planned (NSPanel + CGEventTap)"]
   end
+
+  R2D --> WebPreview
 
   Schema -. "JSON Config (~/.config/catcursor/settings.json)" .-> Gnome
   Schema -. "JSON Config (~/.config/catcursor/settings.json)" .-> X11

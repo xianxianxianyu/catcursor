@@ -52,6 +52,8 @@
 
 ```text
 catcursor/
+├── apps/
+│   └── web/               # 本地交互式桌面光标预览实验室（Vite + TS，支持 6 宠、9 语义区、双模式、Smart Yield、明暗切换与 Alt+Shift+P）
 ├── packages/
 │   ├── pet-core/          # 零依赖 TypeScript 核心引擎：.petpack schema、物理状态机、9 种光标语义、Smart Yield、Adaptive FPS、单元测试
 │   └── gnome-extension/   # 原生 Ubuntu GNOME Shell 45–50 Wayland 桌面扩展（St.DrawingArea + Cairo + 顶栏菜单）
@@ -59,7 +61,7 @@ catcursor/
 │   ├── install-gnome-extension.sh   # 打包并安装 GNOME 桌面扩展（支持 pack+install / --copy / --symlink）
 │   └── verify-gnome-extension.mjs   # 校验 metadata.json、GJS ESM 语法与 6 宠完整性
 └── docs/
-    └── ARCHITECTURE.md    # 原生桌面多平台架构（Linux GNOME Wayland、Linux X11、Windows、macOS）
+    └── ARCHITECTURE.md    # 原生桌面多平台架构（Linux GNOME Wayland、Linux X11、Windows、macOS）与本地 Web 预览实验室
 ```
 
 ---
@@ -78,15 +80,23 @@ gnome-extensions info catcursor@xianxianxianyu.github.io
 - 若 GNOME Shell Wayland 会话在首次安装时未立即扫描到新扩展 UUID，注销并重新登录一次 GNOME 会话即可生效；切勿手动强杀运行中的 `gnome-shell` 进程。
 - 配置文件位于 `~/.config/catcursor/settings.json`，也可直接点击顶栏 `🐾` 托盘菜单实时切换。
 
-### 2. 开发与测试验证（`@catcursor/pet-core` + GNOME 扩展校验）
+### 2. 启动本地交互式 Web 桌面模拟器预览（无需注销 GNOME 即可立即体验）
 
 环境要求：Node.js `>= 22`、`pnpm`
 
 ```bash
 pnpm install
+pnpm dev         # 启动本地交互式预览实验室 (apps/web，默认 http://localhost:5173)
+```
+
+在本地浏览器中即可即时试用全部 6 只萌宠、9 种光标语义区（`default` / `pointer` / `text` / `wait` / `grab` / `grabbing` / `resize` / `not-allowed` / `crosshair`）、`companion` / `avatar` 双模式、Smart Yield、明暗主题切换、JSON 配置导入导出与 `Alt+Shift+P` 一键隐藏。
+
+### 3. 开发构建与测试验证
+
+```bash
 pnpm test        # 运行 @catcursor/pet-core 全部单元测试
-pnpm typecheck   # 运行 TypeScript 类型检查与 GNOME 扩展校验
-pnpm build       # 构建 @catcursor/pet-core 并校验 @catcursor/gnome-extension
+pnpm typecheck   # 运行全部 workspace TypeScript 类型检查与 GNOME 扩展校验
+pnpm build       # 构建 @catcursor/pet-core、@catcursor/web 并校验 @catcursor/gnome-extension
 ```
 
 ---

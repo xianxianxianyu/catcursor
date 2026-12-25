@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>catcursor — Desktop Procedural Pet Cursor Playground</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23181920'/%3E%3Ccircle cx='20' cy='25' r='6' fill='%23f6f6f3'/%3E%3Ccircle cx='32' cy='19' r='6' fill='%23f6f6f3'/%3E%3Ccircle cx='44' cy='25' r='6' fill='%23f6f6f3'/%3E%3Cellipse cx='32' cy='41' rx='13' ry='11' fill='%23f6f6f3'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🐾</div>
+        <div>
+          <h1>catcursor <span class="version-pill">v1.0</span></h1>
+          <p class="subtitle">
+            贴身随行 / 沉浸化身双模式 · 6 只 3D→2D 程序化贴纸萌宠 · 9 种真实光标语义
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="theme-toggle" class="chip-btn" type="button" title="Toggle light/dark workspace">
+          <span id="theme-label">Dark Mode</span>
+        </button>
+        <button id="hud-toggle" class="chip-btn" type="button" title="Toggle FPS & render telemetry">
+          HUD: <strong id="hud-state">ON</strong>
+        </button>
+        <button id="panic-btn" class="chip-btn danger-chip" type="button" title="Instant Panic Hide (Alt+Shift+P)">
+          <span id="panic-label">Hide Pet</span>
+          <kbd>Alt+Shift+P</kbd>
+        </button>
+        <button id="tray-toggle" class="primary-btn" type="button" aria-expanded="true">
+          Tray Controls
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="hero-banner">
+        <div>
+          <h2>真实 OS / App 光标体验实验室</h2>
+          <p>
+            移动鼠标体验零延迟原生热区贴身随行（<code>companion</code>）或 1px 高对比锚点化身（<code>avatar</code>）。
+            在下方各交互区域悬停、点击、输入、拖拽、缩放或快速摇晃鼠标，观察萌宠实时响应全部 9 种光标语义与智能让位（Smart Yield）。
+          </p>
+        </div>
+        <div class="live-status-strip" aria-live="polite">
+          <div class="status-pill">
+            <span>Pet</span>
+            <strong id="strip-pet">黑猫 Black Cat</strong>
+          </div>
+          <div class="status-pill">
+            <span>Semantic</span>
+            <strong id="strip-semantic">default</strong>
+          </div>
+          <div class="status-pill">
+            <span>Phase</span>
+            <strong id="strip-phase">active</strong>
+          </div>
+          <div class="status-pill">
+            <span>Smart Yield</span>
+            <strong id="strip-yield">standby</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="playground-grid" aria-label="Cursor semantic interactive zones">
+        <!-- 1. Pointer & Swat -->
+        <article class="zone-card">
+          <div class="zone-header">
+            <span class="semantic-tag">pointer</span>
+            <h3>抬爪蓄力 + ≤120ms 轻拍</h3>
+          </div>
+          <p class="zone-desc">
+            悬停按钮时萌宠压低身姿抬起前爪；左键点击立即向热点轻拍并触发利落光环。
+          </p>
+          <div class="pointer-actions">
+            <button id="swat-target-1" class="tactile-btn" type="button">
+              Click Me · 轻拍计数 (<span id="swat-count">0</span>)
+            </button>
+            <button id="swat-target-2" class="tactile-btn secondary" type="button">
+              Switch Random Pet 🎲
+            </button>
+          </div>
+        </article>
+
+        <!-- 2. Text I-Beam & Smart Yield -->
+        <article class="zone-card">
+          <div class="zone-header">
+            <span class="semantic-tag">text</span>
+            <h3>I-Beam 智能让位不遮字</h3>
+          </div>
+          <p class="zone-desc">
+            进入文本编辑区自动缩小约 25% 并退避至右下方，微微抖动耳朵，绝不遮挡光标与输入文字。
+          </p>
+          <textarea
+            id="text-sandbox"
+            class="editor-area"
+            rows="4"
+            spellcheck="false"
+            aria-label="Editable text cursor test area"
+          >试着在这里打字或选中文本：
+catcursor 在 text (I-Beam) 状态下会自动缩小并避让到右下方，保证零遮挡写作体验。</textarea>
+        </article>
+
+        <!-- 3. Grab & Grabbing -->
+        <article class="zone-card">
+          <div class="zone-header">
+            <span class="semantic-tag">grab / grabbing</span>
+            <h3>抓握贴靠 + 拖拽挤压拉伸</h3>
+          </div>
+          <p class="zone-desc">
+            按住并快速拖动卡片，萌宠会抱紧光标并随拖拽加速度产生弹性拉伸与回弹。
+          </p>
+          <div id="drag-arena" class="drag-arena">
+            <div class="drag-card" data-drag-card style="left: 16px; top: 16px">
+              <strong>Card A</strong>
+              <span>Drag me fast</span>
+            </div>
+            <div class="drag-card accent-card" data-drag-card style="left: 148px; top: 44px">
+              <strong>Card B</strong>
+              <span>Squash & stretch</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Resize Axis Stretch -->
+        <article class="zone-card">
+          <div class="zone-header">
+            <span class="semantic-tag">resize</span>
+            <h3>沿缩放轴动态拉长身体</h3>
+          </div>
+          <p class="zone-desc">
+            悬停或拖动右缘（水平）、底缘（垂直）或右下角（对角）手柄，观察身体沿对应轴向舒展。
+          </p>
+          <div class="resize-stage">
+            <div id="resizable-box" class="resizable-box">
+              <div class="resize-box-content">
+                <strong id="resize-dim">220 × 106 px</strong>
+                <span>Drag edges or corner</span>
+              </div>
+              <div class="resize-handle handle-e" data-resize="horizontal" title="Horizontal ew-resize"></div>
+              <div class="resize-handle handle-s" data-resize="vertical" title="Vertical ns-resize"></div>
+              <div class="resize-handle handle-se" data-resize="diag-nwse" title="Diagonal nwse-resize"></div>
+              <div class="resize-handle handle-ne" data-resize="diag-nesw" title="Diagonal nesw-resize"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Wait Spinner -->
+        <article class="zone-card">
+          <div class="zone-header">
+            <span class="semantic-tag">wait</span>
+            <h3>追尾巴加载态 / 贴纸旋转环</h3>
+          </div>
+          <p class="zone-desc">
+            点击触发 3 秒模拟加载任务（<code>wait</code>），或悬停右侧进度标签（<code>progress</code>）。
+          </p>
+          <div class="wait-controls">
+            <button id="wait-sim-btn" class="tactile-btn" type="button">
+              Simulate 3s Loading
+            </button>
+            <div class="progress-hover-chip">Hover here (progress)</div>
+          </div>
+        </article>
+
+        <!-- 6. Not-Allowed -->
+        <article class="zone-card">
+          <div class="zone-header">
+            <span class="semantic-tag">not-allowed</span>
+            <h3>炸毛捂眼 + 快速摇头</h3>
+          </div>
+          <p class="zone-desc">
+            悬停禁用控件时，萌宠立刻毛发炸起、抬起前爪挡住眼睛并快速摇头示警。
+          </p>
+          <div class="disabled-zone">
+            <button class="locked-btn" type="button" aria-disabled="true">
+              🔒 Locked Production Action (not-allowed)
+            </button>
+          </div>
+        </article>
+
+        <!-- 7. Precision Crosshair -->
+        <article class="zone-card">
+          <div class="zone-header">
+            <span class="semantic-tag">crosshair</span>
+            <h3>精密十字退避（25% 透明 + 32px 让位）</h3>
+          </div>
+          <p class="zone-desc">
+            在精密绘图/截图网格上移动，萌宠自动淡化至 25% 透明度并后退 32px，绝不遮挡落点。
+          </p>
+          <div id="crosshair-pad" class="crosshair-pad">
+            <div id="crosshair-readout" class="crosshair-readout">X: 000 · Y: 000</div>
+            <div id="crosshair-marker" class="crosshair-marker" hidden></div>
+          </div>
+        </article>
+
+        <!-- 8. Shake-to-Tumble & Idle/Sleep -->
+        <article class="zone-card">
+          <div class="zone-header">
+            <span class="semantic-tag">idle / sleep / tumble</span>
+            <h3>静置打盹（20s / 60s）与摇晃翻滚</h3>
+          </div>
+          <p class="zone-desc">
+            快速左右晃动鼠标可触发开心翻滚 + 呼噜星光；静置 20s 坐下理毛、60s 蜷缩入睡（<code>Zzz</code>），移动即秒醒。
+          </p>
+          <div class="lifecycle-actions">
+            <button id="preview-tumble" class="mini-pill-btn" type="button">Trigger Tumble ✨</button>
+            <button id="preview-sit" class="mini-pill-btn" type="button">Preview Sit (20s)</button>
+            <button id="preview-sleep" class="mini-pill-btn" type="button">Preview Sleep (60s)</button>
+            <button id="preview-wake" class="mini-pill-btn" type="button">Wake Up</button>
+          </div>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        <p>
+          <strong>致谢 / Acknowledgements:</strong>
+          本项目创意与视觉原型致敬原创作者
+          <a href="https://www.behance.net/bitanpaul" target="_blank" rel="noopener noreferrer">Bitan Paul</a>
+          （Original concept &amp; visual inspiration by
+          <a href="https://www.behance.net/bitanpaul" target="_blank" rel="noopener noreferrer">Bitan Paul — behance.net/bitanpaul</a>）.
+        </p>
+        <p class="footer-meta">
+          catcursor v1 · Tight 144×144 GPU-translated overlay · Adaptive 10–120 FPS · MIT License
+        </p>
+      </footer>
+    </main>
+
+    <!-- Floating Tray-Popover Control Panel -->
+    <aside id="tray-panel" class="tray-panel" aria-label="catcursor tray settings">
+      <div class="tray-head">
+        <div>
+          <strong>catcursor Tray</strong>
+          <span class="tray-sub">Shared .petpack &amp; Sync Settings</span>
+        </div>
+        <button id="tray-close" class="icon-btn" type="button" aria-label="Collapse panel">✕</button>
+      </div>
+
+      <div class="tray-section">
+        <label class="section-label">Choose Pet (6 Procedural .petpack)</label>
+        <div id="pet-wheel" class="pet-wheel" role="radiogroup" aria-label="Select pet"></div>
+      </div>
+
+      <div class="tray-section">
+        <label class="section-label">Cursor Mode</label>
+        <div class="segmented" role="group" aria-label="Cursor mode">
+          <button type="button" class="seg-btn" data-mode="companion">
+            Companion 贴身随行
+          </button>
+          <button type="button" class="seg-btn" data-mode="avatar">
+            Avatar 沉浸化身
+          </button>
+        </div>
+      </div>
+
+      <div class="tray-row">
+        <div class="tray-col">
+          <label class="section-label">Size</label>
+          <div class="segmented compact" role="group" aria-label="Pet size">
+            <button type="button" class="seg-btn" data-size="S">S</button>
+            <button type="button" class="seg-btn" data-size="M">M</button>
+            <button type="button" class="seg-btn" data-size="L">L</button>
+          </div>
+        </div>
+        <div class="tray-col">
+          <label class="section-label" for="stiffness-range">
+            Spring Stiffness <span id="stiffness-val">1.00×</span>
+          </label>
+          <input id="stiffness-range" type="range" min="0.5" max="1.8" step="0.05" value="1.0" />
+        </div>
+      </div>
+
+      <div class="tray-section">
+        <label class="section-label">Smart Yield 智能让位</label>
+        <div class="toggle-list">
+          <label class="toggle-item">
+            <input id="yield-text" type="checkbox" checked />
+            <span>Text (I-Beam) shrink &amp; offset</span>
+          </label>
+          <label class="toggle-item">
+            <input id="yield-crosshair" type="checkbox" checked />
+            <span>Crosshair 25% opacity + 32px backoff</span>
+          </label>
+          <label class="toggle-item">
+            <input id="yield-rapid" type="checkbox" checked />
+            <span>Rapid motion gentle fade</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="tray-section">
+        <label class="section-label">Cross-Platform JSON Config Sync</label>
+        <div class="config-actions">
+          <button id="export-json" class="mini-pill-btn" type="button">Export JSON</button>
+          <button id="import-json" class="mini-pill-btn" type="button">Import JSON</button>
+          <button id="reset-settings" class="mini-pill-btn" type="button">Reset</button>
+        </div>
+        <textarea
+          id="config-json-box"
+          class="config-json-box"
+          rows="4"
+          hidden
+          aria-label="Settings JSON"
+        ></textarea>
+        <div id="config-feedback" class="config-feedback" aria-live="polite"></div>
+      </div>
+
+      <div class="tray-about">
+        Inspired by
+        <a href="https://www.behance.net/bitanpaul" target="_blank" rel="noopener noreferrer">
+          Bitan Paul (behance.net/bitanpaul)
+        </a>
+        · <kbd>Alt+Shift+P</kbd> Panic Hide
+      </div>
+    </aside>
+
+    <!-- Compact Performance Telemetry HUD -->
+    <div id="perf-hud" class="perf-hud" aria-live="off">
+      <span>FPS <strong id="hud-fps">0</strong>/<span id="hud-target">120</span></span>
+      <span>Render <strong id="hud-ms">0.0</strong>ms</span>
+      <span>Box <strong>144×144</strong></span>
+    </div>
+
+    <!-- Tight 144x144 Click-Through Procedural Pet Overlay -->
+    <canvas id="pet-overlay" class="pet-overlay" aria-hidden="true"></canvas>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

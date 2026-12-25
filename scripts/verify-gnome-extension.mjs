@@ -7,10 +7,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, '..');
 const extDir = resolve(repoRoot, 'packages/gnome-extension');
 
-// 1. Ensure removed web/browser-extension packages stay gone
-for (const forbidden of ['apps/web', 'packages/extension']) {
+// 1. Ensure removed browser-extension package stays gone
+for (const forbidden of ['packages/extension']) {
   if (existsSync(resolve(repoRoot, forbidden))) {
-    throw new Error(`Forbidden non-desktop directory still exists: ${forbidden}`);
+    throw new Error(`Forbidden browser-extension directory still exists: ${forbidden}`);
   }
 }
 
